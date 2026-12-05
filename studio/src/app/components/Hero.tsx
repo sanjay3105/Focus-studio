@@ -26,7 +26,7 @@ export default function Hero() {
       className="relative min-h-screen flex items-center justify-center overflow-hidden"
     >
       {/* Background with gradient overlay */}
-      <div className="absolute inset-0 z-0 bg-white dark:bg-[#241D1A]">
+      <div className="absolute inset-0 z-0 bg-white dark:bg-[#1A1512]">
         <AnimatePresence>
           <motion.div
             key={currentImageIndex}

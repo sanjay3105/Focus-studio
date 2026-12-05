@@ -63,7 +63,7 @@ export default function SocialProof() {
     <section
       id="testimonials"
       ref={ref}
-      className="py-20 bg-white dark:bg-[#241D1A]"
+      className="py-20 bg-white dark:bg-[#1A1512]"
     >
       <div className="container mx-auto px-6">
         {/* Stats */}
@@ -112,7 +112,7 @@ export default function SocialProof() {
               initial={{ opacity: 0, y: 30 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.6, delay: index * 0.1 }}
-              className="bg-gray-50 dark:bg-[#241D1A] rounded-2xl p-8 shadow-lg"
+              className="bg-gray-50 dark:bg-[#1A1512] rounded-2xl p-8 shadow-lg"
             >
               <p className="text-gray-700 dark:text-gray-300 mb-6 italic">
                 "{testimonial.content}"

@@ -104,7 +104,7 @@ export default function Navbar({
       transition={{ duration: 0.25, ease: 'easeInOut' }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isSolidNav
-          ? 'bg-white border-b border-[#E9E1D8] shadow-sm'
+          ? 'bg-white dark:bg-[#1A1512] border-b border-[#E9E1D8] dark:border-[#3A302B] shadow-sm'
           : 'bg-transparent border-b border-transparent'
       }`}
     >
@@ -116,7 +116,7 @@ export default function Navbar({
                 type="button"
                 onClick={() => onNavigateHome('services')}
                 aria-label="Back to services"
-                className="w-10 h-10 rounded-full bg-[#F8F5F0] border border-[#E9E1D8] text-[#241D1A] hover:bg-[#B98235] hover:text-white hover:border-[#B98235] flex items-center justify-center transition-colors cursor-pointer"
+                className="w-10 h-10 rounded-full bg-[#F8F5F0] dark:bg-[#322925] border border-[#E9E1D8] dark:border-[#3A302B] text-[#241D1A] dark:text-white hover:bg-[#B98235] hover:text-white hover:border-[#B98235] flex items-center justify-center transition-colors cursor-pointer"
               >
                 <ArrowLeft size={18} />
               </button>
@@ -127,7 +127,7 @@ export default function Navbar({
               transition={{ delay: 0.2 }}
               onClick={() => onNavigateHome(currentPage === 'service' ? 'services' : 'hero')}
               className={`flex items-center gap-2 text-2xl font-bold transition-colors cursor-pointer ${
-                isSolidNav ? 'text-[#241D1A]' : 'text-white'
+                isSolidNav ? 'text-[#241D1A] dark:text-white' : 'text-white'
               }`}
             >
               <img src={logoImg} alt="FocusStudio Logo" className="w-10 h-10 rounded-full object-cover" />
@@ -155,7 +155,7 @@ export default function Navbar({
                   }}
                   className={`transition-colors font-semibold tracking-wider uppercase text-xs flex items-center gap-1 ${
                     isSolidNav
-                      ? 'text-[#241D1A] hover:text-[#B98235]'
+                      ? 'text-[#241D1A] dark:text-white hover:text-[#B98235] dark:hover:text-[#E8CFA8]'
                       : 'text-white hover:text-[#E8CFA8]'
                   }`}
                 >
@@ -191,7 +191,7 @@ export default function Navbar({
               onClick={toggleDarkMode}
               className={`p-3 rounded-full transition-colors ${
                 isSolidNav
-                  ? 'hover:bg-[#F0E7DA] text-[#241D1A]'
+                  ? 'hover:bg-[#F0E7DA] dark:hover:bg-[#322925] text-[#241D1A] dark:text-white'
                   : 'hover:bg-white/15 text-white'
               }`}
             >
@@ -211,7 +211,7 @@ export default function Navbar({
                 onClick={() => navigate('/login')}
                 className={`px-6 py-2 rounded-[30px] transition-colors font-semibold ${
                   isSolidNav
-                    ? 'text-[#241D1A] hover:bg-[#F0E7DA] hover:text-[#B98235]'
+                    ? 'text-[#241D1A] dark:text-white hover:bg-[#F0E7DA] dark:hover:bg-[#322925] hover:text-[#B98235]'
                     : 'text-white hover:bg-white/15'
                 }`}
               >

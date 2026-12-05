@@ -242,7 +242,7 @@ export default function Portfolio() {
     <section
       id="portfolio"
       ref={ref}
-      className="py-20 bg-[#F8F5F0]"
+      className="py-20 bg-[#F8F5F0] dark:bg-[#1A1512] transition-colors"
     >
       <div className="container mx-auto px-6">
         <motion.div
@@ -251,10 +251,10 @@ export default function Portfolio() {
           transition={{ duration: 0.6 }}
           className="text-center mb-16 flex flex-col items-center"
         >
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">
+          <h2 className="text-4xl md:text-5xl font-bold text-[#241D1A] dark:text-white mb-4">
             Capture Your Moments
           </h2>
-          <p className="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto mb-6">
+          <p className="text-xl text-[#77716D] dark:text-[#D8CEC4] max-w-2xl mx-auto mb-6">
             A glimpse into the beautiful moments we've captured for couples around the world
           </p>
           

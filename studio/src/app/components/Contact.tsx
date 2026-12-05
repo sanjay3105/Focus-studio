@@ -41,10 +41,10 @@ export default function Contact() {
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8 }}
-          className="w-full max-w-xl bg-white rounded-3xl p-6 md:p-8 shadow-2xl"
+          className="w-full max-w-xl bg-white dark:bg-[#241D1A] border border-[#E9E1D8] dark:border-[#3A302B] rounded-3xl p-6 md:p-8 shadow-2xl transition-colors"
         >
           <div className="mb-8">
-            <h2 className="text-4xl md:text-5xl font-serif text-gray-900 mb-4">
+            <h2 className="text-4xl md:text-5xl font-serif text-[#241D1A] dark:text-white mb-4">
               Send us a message
             </h2>
           </div>
@@ -52,23 +52,23 @@ export default function Contact() {
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="grid md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-700">Name *</label>
+                <label className="text-sm font-medium text-[#241D1A] dark:text-[#D8CEC4]">Name *</label>
                 <input
                   type="text"
                   required
                   placeholder="Enter Name"
-                  className="w-full px-0 py-2 border-b border-gray-300 focus:border-amber-600 focus:outline-none transition-colors bg-transparent"
+                  className="w-full px-0 py-2 border-b border-[#E9E1D8] dark:border-[#3A302B] text-[#241D1A] dark:text-white focus:border-[#B98235] focus:outline-none transition-colors bg-transparent"
                   value={formData.name}
                   onChange={(e) => setFormData({...formData, name: e.target.value})}
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-700">Phone Number *</label>
+                <label className="text-sm font-medium text-[#241D1A] dark:text-[#D8CEC4]">Phone Number *</label>
                 <input
                   type="tel"
                   required
                   placeholder="+91"
-                  className="w-full px-0 py-2 border-b border-gray-300 focus:border-amber-600 focus:outline-none transition-colors bg-transparent"
+                  className="w-full px-0 py-2 border-b border-[#E9E1D8] dark:border-[#3A302B] text-[#241D1A] dark:text-white focus:border-[#B98235] focus:outline-none transition-colors bg-transparent"
                   value={formData.phone}
                   onChange={(e) => setFormData({...formData, phone: e.target.value})}
                 />
@@ -77,23 +77,23 @@ export default function Contact() {
 
             <div className="grid md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-700">Email *</label>
+                <label className="text-sm font-medium text-[#241D1A] dark:text-[#D8CEC4]">Email *</label>
                 <input
                   type="email"
                   required
                   placeholder="Enter Email"
-                  className="w-full px-0 py-2 border-b border-gray-300 focus:border-amber-600 focus:outline-none transition-colors bg-transparent"
+                  className="w-full px-0 py-2 border-b border-[#E9E1D8] dark:border-[#3A302B] text-[#241D1A] dark:text-white focus:border-[#B98235] focus:outline-none transition-colors bg-transparent"
                   value={formData.email}
                   onChange={(e) => setFormData({...formData, email: e.target.value})}
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-700">Booking Date *</label>
+                <label className="text-sm font-medium text-[#241D1A] dark:text-[#D8CEC4]">Booking Date *</label>
                 <div className="flex items-center gap-2">
                   <input
                     type="date"
                     required
-                    className="w-full px-0 py-2 border-b border-gray-300 focus:border-amber-600 focus:outline-none transition-colors bg-transparent"
+                    className="w-full px-0 py-2 border-b border-[#E9E1D8] dark:border-[#3A302B] text-[#241D1A] dark:text-white focus:border-[#B98235] focus:outline-none transition-colors bg-transparent"
                     value={formData.bookingDate}
                     onChange={(e) => setFormData({...formData, bookingDate: e.target.value})}
                   />
@@ -102,10 +102,10 @@ export default function Contact() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Enquiry *</label>
+              <label className="text-sm font-medium text-[#241D1A] dark:text-[#D8CEC4]">Enquiry *</label>
               <select
                 required
-                className="w-full px-0 py-2 border-b border-gray-300 focus:border-amber-600 focus:outline-none transition-colors bg-transparent cursor-pointer"
+                className="w-full px-0 py-2 border-b border-[#E9E1D8] dark:border-[#3A302B] text-[#241D1A] dark:text-white focus:border-[#B98235] focus:outline-none transition-colors bg-transparent cursor-pointer"
                 value={formData.enquiry}
                 onChange={(e) => setFormData({...formData, enquiry: e.target.value})}
               >

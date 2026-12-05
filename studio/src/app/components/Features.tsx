@@ -84,7 +84,7 @@ export default function Features({ onNavigateService }: FeaturesProps) {
     <section
       id="services"
       ref={ref}
-      className="relative overflow-hidden py-20 bg-[#F8F5F0] min-h-screen flex items-center"
+      className="relative overflow-hidden py-20 bg-[#F8F5F0] dark:bg-[#1A1512] min-h-screen flex items-center transition-colors"
     >
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
         <img
@@ -101,7 +101,7 @@ export default function Features({ onNavigateService }: FeaturesProps) {
           className="flex items-center justify-center gap-6 mb-14"
         >
           <div className="hidden sm:block h-[1px] w-24 md:w-40 bg-[#E8CFA8]" />
-          <h2 className="text-3xl md:text-4xl font-medium text-[#241D1A] text-center whitespace-nowrap">
+          <h2 className="text-3xl md:text-4xl font-medium text-[#241D1A] dark:text-white text-center whitespace-nowrap">
             Our Photography Services
           </h2>
           <div className="hidden sm:block h-[1px] w-24 md:w-40 bg-[#E8CFA8]" />
@@ -145,7 +145,7 @@ export default function Features({ onNavigateService }: FeaturesProps) {
                   transition={{ duration: 0.6, delay: index * 0.1 }}
                   whileHover={{ y: -8 }}
                   onClick={() => onNavigateService && onNavigateService(service.name)}
-                  className="min-w-[290px] sm:min-w-[320px] lg:min-w-[340px] flex-shrink-0 bg-white rounded-[16px] overflow-hidden shadow-sm hover:shadow-md transition-all cursor-pointer group border border-[#E9E1D8] flex flex-col"
+                  className="min-w-[290px] sm:min-w-[320px] lg:min-w-[340px] flex-shrink-0 bg-white dark:bg-[#1A1512] rounded-[16px] overflow-hidden shadow-sm hover:shadow-md transition-all cursor-pointer group border border-[#E9E1D8] dark:border-[#3A302B] flex flex-col"
                 >
                   <div className="relative h-60 w-full overflow-hidden">
                     <img
@@ -156,10 +156,10 @@ export default function Features({ onNavigateService }: FeaturesProps) {
                   </div>
                   <div className="relative px-5 pb-5 pt-4 flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="-mt-10 w-12 h-12 rounded-full bg-white border border-[#E9E1D8] shadow-sm flex items-center justify-center text-[#B98235] shrink-0">
+                      <div className="-mt-10 w-12 h-12 rounded-full bg-white dark:bg-[#1A1512] border border-[#E9E1D8] dark:border-[#3A302B] shadow-sm flex items-center justify-center text-[#B98235] shrink-0">
                         <IconComponent size={20} strokeWidth={1.75} />
                       </div>
-                      <h3 className="text-lg font-medium text-[#241D1A] group-hover:text-[#B98235] transition-colors">
+                      <h3 className="text-lg font-medium text-[#241D1A] dark:text-white group-hover:text-[#B98235] transition-colors">
                         {service.name}
                       </h3>
                     </div>

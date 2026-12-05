@@ -9,7 +9,7 @@ export default function Location() {
     <section
       id="location"
       ref={ref}
-      className="py-20 bg-gray-50 dark:bg-[#241D1A]"
+      className="py-20 bg-gray-50 dark:bg-[#1A1512]"
     >
       <div className="container mx-auto px-6">
         <motion.div
@@ -51,7 +51,7 @@ export default function Location() {
             transition={{ duration: 0.6 }}
             className="space-y-8"
           >
-            <div className="bg-white dark:bg-[#241D1A] rounded-2xl p-8 shadow-lg">
+            <div className="bg-white dark:bg-[#1A1512] rounded-2xl p-8 shadow-lg">
               <div className="flex items-start gap-4 mb-6">
                 <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center">
                   <MapPin className="text-[#B98235] dark:text-blue-400" size={24} aria-label="Address" />
