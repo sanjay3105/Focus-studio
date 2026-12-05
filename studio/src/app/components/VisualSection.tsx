@@ -79,7 +79,7 @@ export default function VisualSection() {
 
             <button
               onClick={() => scrollToSection('contact')}
-              className="px-8 py-4 bg-blue-600 text-white rounded-full font-semibold hover:bg-blue-700 transition-all transform hover:scale-105 flex items-center gap-2 group"
+              className="px-8 py-4 bg-[#B98235] text-white rounded-full font-semibold hover:bg-[#98672A] transition-all transform hover:scale-105 flex items-center gap-2 group"
             >
               Try Demo
               <ArrowRight className="group-hover:translate-x-1 transition-transform" size={20} />

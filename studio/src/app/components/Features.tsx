@@ -1,4 +1,6 @@
+import { useRef } from 'react';
 import { motion } from 'motion/react';
+import { ChevronLeft, ChevronRight, Heart, Camera, Baby, Sparkles, Cake, GraduationCap, Film } from 'lucide-react';
 import { useInView } from './hooks/useInView';
 import weddingHeader from '../../assets/wedding/custom_header.jpg';
 import preweddingHeader from '../../assets/prewedding/custom_header.jpg';
@@ -9,6 +11,7 @@ import babyShowerHeader from '../../assets/baby_shower/custom_header.jpg';
 import newbornHeader from '../../assets/newborn/custom_header.jpg';
 import candidHeader from '../../assets/candid/custom_header.jpg';
 import schoolHeader from '../../assets/school/custom_header.jpg';
+import servicesFloralBg from '../../assets/services-floral-bg.png';
 
 interface FeaturesProps {
   onNavigateService?: (service: string) => void;
@@ -65,58 +68,126 @@ const mainServices = [
 
 export default function Features({ onNavigateService }: FeaturesProps) {
   const [ref, isInView] = useInView({ threshold: 0.1 });
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const scroll = (direction: 'left' | 'right') => {
+    if (scrollRef.current) {
+      const scrollAmount = 340;
+      scrollRef.current.scrollBy({
+        left: direction === 'left' ? -scrollAmount : scrollAmount,
+        behavior: 'smooth',
+      });
+    }
+  };
 
   return (
     <section
       id="services"
       ref={ref}
-      className="py-20 bg-gray-50 dark:bg-gray-800 min-h-screen flex items-center"
+      className="relative overflow-hidden py-20 bg-[#F8F5F0] min-h-screen flex items-center"
     >
-      <div className="container mx-auto px-6">
+      <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+        <img
+          src={servicesFloralBg}
+          alt=""
+          className="h-[85vw] w-auto max-w-none -rotate-90 object-contain opacity-90"
+        />
+      </div>
+      <div className="relative z-10 w-full px-6 md:px-12">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+          className="flex items-center justify-center gap-6 mb-14"
         >
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">
-            Our Services
+          <div className="hidden sm:block h-[1px] w-24 md:w-40 bg-[#E8CFA8]" />
+          <h2 className="text-3xl md:text-4xl font-medium text-[#241D1A] text-center whitespace-nowrap">
+            Our Photography Services
           </h2>
-          <p className="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-            Comprehensive photography packages tailored to capture your vision perfectly
-          </p>
+          <div className="hidden sm:block h-[1px] w-24 md:w-40 bg-[#E8CFA8]" />
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {mainServices.map((service, index) => {
-            return (
-              <motion.div
-                key={service.name}
-                initial={{ opacity: 0, y: 30 }}
-                animate={isInView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.6, delay: index * 0.1 }}
-                whileHover={{ y: -10 }}
-                onClick={() => onNavigateService && onNavigateService(service.name)}
-                className="bg-white dark:bg-gray-900 rounded-3xl overflow-hidden shadow-xl hover:shadow-2xl transition-all cursor-pointer group border border-gray-100 dark:border-gray-800 flex flex-col h-full"
-              >
-                <div className="relative h-80 w-full overflow-hidden">
-                  <div className="absolute inset-0 bg-black/5 group-hover:bg-transparent transition-colors z-10 duration-500" />
-                  <img 
-                    src={service.image} 
-                    alt={service.name} 
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                  />
-                  <div className={`absolute bottom-0 left-0 right-0 h-1/2 bg-gradient-to-t from-black/70 via-black/20 to-transparent z-10 transition-all duration-500 group-hover:h-full`} />
-                  
-                  <div className="absolute bottom-8 left-8 right-8 z-20 flex flex-col gap-4">
-                    <h3 className="text-2xl font-bold text-white tracking-wide group-hover:text-amber-400 transition-colors">
-                      {service.name}
-                    </h3>
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => scroll('left')}
+            aria-label="Scroll services left"
+            className="absolute -left-4 md:-left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white border border-[#E9E1D8] text-[#241D1A] hover:bg-[#B98235] hover:text-white hover:border-[#B98235] shadow-md flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <ChevronLeft size={22} />
+          </button>
+
+          <div
+            ref={scrollRef}
+            className="flex gap-6 overflow-x-auto scroll-smooth pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {mainServices.map((service, index) => {
+              const IconComponent =
+                service.name === 'Wedding' || service.name === 'Engagement'
+                  ? Heart
+                  : service.name === 'Baby Shower' || service.name === 'Newborn Shoot'
+                    ? Baby
+                    : service.name === 'Birthday'
+                      ? Cake
+                      : service.name === 'School & College Function'
+                        ? GraduationCap
+                        : service.name === 'Postwedding'
+                          ? Film
+                          : service.name === 'Prewedding'
+                            ? Sparkles
+                            : Camera;
+
+              return (
+                <motion.div
+                  key={service.name}
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={isInView ? { opacity: 1, y: 0 } : {}}
+                  transition={{ duration: 0.6, delay: index * 0.1 }}
+                  whileHover={{ y: -8 }}
+                  onClick={() => onNavigateService && onNavigateService(service.name)}
+                  className="min-w-[290px] sm:min-w-[320px] lg:min-w-[340px] flex-shrink-0 bg-white rounded-[16px] overflow-hidden shadow-sm hover:shadow-md transition-all cursor-pointer group border border-[#E9E1D8] flex flex-col"
+                >
+                  <div className="relative h-60 w-full overflow-hidden">
+                    <img
+                      src={service.image}
+                      alt={service.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
                   </div>
-                </div>
-              </motion.div>
-            );
-          })}
+                  <div className="relative px-5 pb-5 pt-4 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="-mt-10 w-12 h-12 rounded-full bg-white border border-[#E9E1D8] shadow-sm flex items-center justify-center text-[#B98235] shrink-0">
+                        <IconComponent size={20} strokeWidth={1.75} />
+                      </div>
+                      <h3 className="text-lg font-medium text-[#241D1A] group-hover:text-[#B98235] transition-colors">
+                        {service.name}
+                      </h3>
+                    </div>
+                    <span className="w-8 h-8 rounded-full bg-[#F8F5F0] text-[#B98235] group-hover:bg-[#B98235] group-hover:text-white flex items-center justify-center text-sm font-semibold transition-colors shrink-0">
+                      →
+                    </span>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => scroll('right')}
+            aria-label="Scroll services right"
+            className="absolute -right-4 md:-right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white border border-[#E9E1D8] text-[#241D1A] hover:bg-[#B98235] hover:text-white hover:border-[#B98235] shadow-md flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <ChevronRight size={22} />
+          </button>
+        </div>
+
+        <div className="flex items-center justify-center gap-6 mt-12">
+          <div className="hidden sm:block h-[1px] w-20 md:w-32 bg-[#E8CFA8]" />
+          <p className="text-xs font-semibold tracking-[0.22em] text-[#B98235] uppercase text-center">
+            Let&apos;s Capture Your Special Moments
+          </p>
+          <div className="hidden sm:block h-[1px] w-20 md:w-32 bg-[#E8CFA8]" />
         </div>
       </div>
     </section>

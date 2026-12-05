@@ -9,7 +9,7 @@ export default function Location() {
     <section
       id="location"
       ref={ref}
-      className="py-20 bg-gray-50 dark:bg-gray-800"
+      className="py-20 bg-gray-50 dark:bg-[#241D1A]"
     >
       <div className="container mx-auto px-6">
         <motion.div
@@ -51,10 +51,10 @@ export default function Location() {
             transition={{ duration: 0.6 }}
             className="space-y-8"
           >
-            <div className="bg-white dark:bg-gray-900 rounded-2xl p-8 shadow-lg">
+            <div className="bg-white dark:bg-[#241D1A] rounded-2xl p-8 shadow-lg">
               <div className="flex items-start gap-4 mb-6">
                 <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center">
-                  <MapPin className="text-blue-600 dark:text-blue-400" size={24} aria-label="Address" />
+                  <MapPin className="text-[#B98235] dark:text-blue-400" size={24} aria-label="Address" />
                 </div>
                 <div>
                   <h3 className="text-xl font-bold mb-2">Address</h3>
@@ -98,7 +98,7 @@ export default function Location() {
               href="https://www.google.com/maps/search/?api=1&query=1+Floor%2C+Focus+Photography%2C+Near+GH%2C+Mandhaveli%2C+Kallakurichi+-+Kachirapalayam+Road%2C+Kallakurichi-606202%2C+Tamil+Nadu" 
               target="_blank" 
               rel="noopener noreferrer" 
-              className="block text-center w-full py-4 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-all transform hover:scale-105"
+              className="block text-center w-full py-4 bg-[#B98235] text-white rounded-lg font-semibold hover:bg-[#98672A] transition-all transform hover:scale-105"
             >
               Get Directions
             </a>

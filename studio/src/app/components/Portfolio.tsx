@@ -1,4 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { Volume2, VolumeX, SkipForward } from 'lucide-react';
+import captureVideo from '../../assets/capture-moments.mp4';
 import { fetchGalleryFromSheets, deleteSheetItem, uploadToCloudinary, syncWithGoogleSheets, updateSheetItem } from '../../lib/services';
 import { toast } from 'sonner';
 import { useAuth } from '../../context/AuthContext';
@@ -129,6 +131,36 @@ export default function Portfolio() {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showAll, setShowAll] = useState(false);
+  const [isMuted, setIsMuted] = useState(true);
+  const [videoIndex, setVideoIndex] = useState(0);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  const videos = [captureVideo];
+
+  const toggleMute = () => {
+    if (videoRef.current) {
+      const nextMuted = !isMuted;
+      videoRef.current.muted = nextMuted;
+      setIsMuted(nextMuted);
+    }
+  };
+
+  const handleNextVideo = () => {
+    const nextIndex = (videoIndex + 1) % videos.length;
+    setVideoIndex(nextIndex);
+    if (videoRef.current) {
+      videoRef.current.currentTime = 0;
+      videoRef.current.play().catch(() => {});
+    }
+  };
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (video) {
+      video.muted = true;
+      video.play().catch(() => {});
+    }
+  }, []);
 
   useEffect(() => {
     loadGallery();
@@ -210,7 +242,7 @@ export default function Portfolio() {
     <section
       id="portfolio"
       ref={ref}
-      className="py-20 bg-white dark:bg-gray-900"
+      className="py-20 bg-[#F8F5F0]"
     >
       <div className="container mx-auto px-6">
         <motion.div
@@ -278,19 +310,40 @@ export default function Portfolio() {
           onNext={() => setCurrentIndex((prev) => (prev + 1) % visibleImages.length)}
         />
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.8 }}
-          className="text-center mt-12"
-        >
-          <button 
-            onClick={() => setShowAll(!showAll)}
-            className="px-8 py-4 bg-rose-600 text-white rounded-full font-semibold hover:bg-rose-700 transition-all transform hover:scale-105"
-          >
-            {showAll ? 'Show Less' : 'View Full Gallery'}
-          </button>
-        </motion.div>
+      </div>
+
+      <div className="w-full mt-12">
+        <div className="relative w-full h-screen overflow-hidden border-y border-[#E9E1D8] bg-[#241D1A] shadow-sm flex items-center justify-center">
+          <video
+            ref={videoRef}
+            src={videos[videoIndex]}
+            autoPlay
+            muted={isMuted}
+            loop
+            playsInline
+            preload="auto"
+            className="h-[100vw] w-screen max-w-none -rotate-90 object-contain block"
+          />
+
+          <div className="absolute bottom-6 right-6 z-20 flex items-center gap-3">
+            <button
+              type="button"
+              onClick={toggleMute}
+              aria-label={isMuted ? 'Unmute video' : 'Mute video'}
+              className="w-11 h-11 rounded-full bg-white/90 text-[#241D1A] hover:bg-[#B98235] hover:text-white border border-[#E9E1D8] shadow-md flex items-center justify-center transition-colors cursor-pointer"
+            >
+              {isMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
+            </button>
+            <button
+              type="button"
+              onClick={handleNextVideo}
+              aria-label="Next video"
+              className="w-11 h-11 rounded-full bg-white/90 text-[#241D1A] hover:bg-[#B98235] hover:text-white border border-[#E9E1D8] shadow-md flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <SkipForward size={20} />
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   );

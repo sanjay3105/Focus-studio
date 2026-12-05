@@ -63,7 +63,7 @@ export default function SocialProof() {
     <section
       id="testimonials"
       ref={ref}
-      className="py-20 bg-white dark:bg-gray-900"
+      className="py-20 bg-white dark:bg-[#241D1A]"
     >
       <div className="container mx-auto px-6">
         {/* Stats */}
@@ -79,9 +79,9 @@ export default function SocialProof() {
                 className="text-center"
               >
                 <div className="w-16 h-16 mx-auto mb-4 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center">
-                  <Icon className="text-blue-600 dark:text-blue-400" size={32} />
+                  <Icon className="text-[#B98235] dark:text-blue-400" size={32} />
                 </div>
-                <div className="text-4xl font-bold text-blue-600 dark:text-blue-400 mb-2">
+                <div className="text-4xl font-bold text-[#B98235] dark:text-blue-400 mb-2">
                   {isInView && <Counter target={stat.value} suffix={stat.suffix} />}
                 </div>
                 <div className="text-gray-600 dark:text-gray-400">{stat.label}</div>
@@ -112,7 +112,7 @@ export default function SocialProof() {
               initial={{ opacity: 0, y: 30 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.6, delay: index * 0.1 }}
-              className="bg-gray-50 dark:bg-gray-800 rounded-2xl p-8 shadow-lg"
+              className="bg-gray-50 dark:bg-[#241D1A] rounded-2xl p-8 shadow-lg"
             >
               <p className="text-gray-700 dark:text-gray-300 mb-6 italic">
                 "{testimonial.content}"

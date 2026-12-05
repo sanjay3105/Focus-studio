@@ -120,7 +120,7 @@ export default function Contact() {
             <div className="pt-4">
               <button
                 type="submit"
-                className="px-10 py-3 border border-gray-900 rounded-full text-gray-900 hover:bg-gray-900 hover:text-white transition-all duration-300 font-medium"
+                className="px-10 py-3 border border-gray-900 rounded-full text-gray-900 hover:bg-[#241D1A] hover:text-white transition-all duration-300 font-medium"
               >
                 {isSubmitted ? 'Sent successfully!' : 'Submit'}
               </button>

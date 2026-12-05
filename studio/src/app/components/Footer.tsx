@@ -9,7 +9,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="bg-gray-900 text-gray-300 py-16">
+    <footer className="bg-[#241D1A] text-[#D8CEC4] py-16">
       <div className="container mx-auto px-6">
         <div className="grid md:grid-cols-5 gap-8 mb-12">
           {/* Brand */}
@@ -23,14 +23,14 @@ export default function Footer() {
             <div className="flex flex-wrap gap-3 mb-6">
               <a
                 href="tel:8870378137"
-                className="w-11 h-11 bg-gray-800 rounded-full flex items-center justify-center hover:bg-rose-600 transition-colors"
+                className="w-11 h-11 bg-[#322925] text-[#B98235] rounded-full flex items-center justify-center hover:bg-[#B98235] hover:text-white transition-colors"
                 aria-label="Call 8870378137"
               >
                 <Phone size={18} />
               </a>
               <a
                 href="mailto:focusstudiokp@gmail.com"
-                className="w-11 h-11 bg-gray-800 rounded-full flex items-center justify-center hover:bg-rose-600 transition-colors"
+                className="w-11 h-11 bg-[#322925] text-[#B98235] rounded-full flex items-center justify-center hover:bg-[#B98235] hover:text-white transition-colors"
                 aria-label="Email focusstudiokp@gmail.com"
               >
                 <Mail size={18} />
@@ -39,13 +39,13 @@ export default function Footer() {
                 href="https://www.google.com/maps/search/?api=1&query=1+Floor%2C+Focus+Photography%2C+Near+GH%2C+Mandhaveli%2C+Kallakurichi+-+Kachirapalayam+Road%2C+Kallakurichi-606202%2C+Tamil+Nadu"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-11 h-11 bg-gray-800 rounded-full flex items-center justify-center hover:bg-rose-600 transition-colors"
+                className="w-11 h-11 bg-[#322925] text-[#B98235] rounded-full flex items-center justify-center hover:bg-[#B98235] hover:text-white transition-colors"
                 aria-label="Open location in Google Maps"
               >
                 <MapPin size={18} />
               </a>
             </div>
-            <p className="text-xs text-gray-400 max-w-xs">
+            <p className="text-xs text-[#D8CEC4]/80 max-w-xs">
               Tap the phone icon to call us, the email icon to send a message, or the map icon to open our location in Google Maps.
             </p>
           </div>
@@ -57,7 +57,7 @@ export default function Footer() {
               <ul className="space-y-2">
                 {links.map((link) => (
                   <li key={link}>
-                    <button className="text-sm hover:text-white transition-colors">
+                    <button className="text-sm text-[#D8CEC4] hover:text-[#B98235] transition-colors">
                       {link}
                     </button>
                   </li>
@@ -68,11 +68,11 @@ export default function Footer() {
         </div>
 
         {/* Bottom */}
-        <div className="pt-8 border-t border-gray-800 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div className="pt-8 border-t border-[#3A302B] flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="flex gap-6 text-sm">
-            <button className="hover:text-white transition-colors">Status</button>
-            <button className="hover:text-white transition-colors">Changelog</button>
-            <button className="hover:text-white transition-colors">Contact</button>
+            <button className="hover:text-[#B98235] transition-colors">Status</button>
+            <button className="hover:text-[#B98235] transition-colors">Changelog</button>
+            <button className="hover:text-[#B98235] transition-colors">Contact</button>
           </div>
         </div>
       </div>

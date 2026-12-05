@@ -24,7 +24,7 @@ export default function About() {
   }, []);
 
   return (
-    <section id="about" className="py-20 bg-white dark:bg-gray-900 overflow-hidden">
+    <section id="about" className="py-20 bg-white dark:bg-[#241D1A] overflow-hidden">
       <div className="container mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: -20 }}

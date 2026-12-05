@@ -266,12 +266,12 @@ export default function ServicePage({ serviceName, onBack }: ServicePageProps) {
   };
 
   return (
-    <div className="pt-24 min-h-screen bg-gray-50 dark:bg-gray-900 pb-20">
+    <div className="pt-24 min-h-screen bg-gray-50 dark:bg-[#241D1A] pb-20">
       <div className="container mx-auto px-6 py-12">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-white dark:bg-gray-800 rounded-[2.5rem] p-8 md:p-16 shadow-2xl overflow-hidden"
+          className="bg-white dark:bg-[#241D1A] rounded-[2.5rem] p-8 md:p-16 shadow-2xl overflow-hidden"
         >
           <div className="text-center max-w-4xl mx-auto mb-16 flex flex-col items-center">
             <h1 className="text-4xl md:text-6xl font-bold text-gray-900 dark:text-white mb-6">
@@ -435,19 +435,19 @@ export default function ServicePage({ serviceName, onBack }: ServicePageProps) {
               <h3 className="text-2xl font-bold mb-6">What's Included</h3>
               <ul className="space-y-4 text-gray-700 dark:text-gray-300">
                 <li className="flex items-center gap-3">
-                  <CheckCircle2 className="text-rose-600" size={24} />
+                  <CheckCircle2 className="text-[#B98235]" size={24} />
                   <span className="text-lg">Professional Photography</span>
                 </li>
                 <li className="flex items-center gap-3">
-                  <CheckCircle2 className="text-rose-600" size={24} />
+                  <CheckCircle2 className="text-[#B98235]" size={24} />
                   <span className="text-lg">High-Resolution Edits</span>
                 </li>
                 <li className="flex items-center gap-3">
-                  <CheckCircle2 className="text-rose-600" size={24} />
+                  <CheckCircle2 className="text-[#B98235]" size={24} />
                   <span className="text-lg">Digital Gallery Access</span>
                 </li>
                 <li className="flex items-center gap-3">
-                  <CheckCircle2 className="text-rose-600" size={24} />
+                  <CheckCircle2 className="text-[#B98235]" size={24} />
                   <span className="text-lg">Quick Turnaround Time</span>
                 </li>
               </ul>

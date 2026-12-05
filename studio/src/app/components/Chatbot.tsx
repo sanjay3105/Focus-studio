@@ -76,7 +76,7 @@ export default function Chatbot() {
         animate={{ scale: 1 }}
         transition={{ delay: 1 }}
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-14 right-10 z-50 w-16 h-16 bg-blue-600 text-white rounded-full shadow-2xl hover:bg-blue-700 transition-all flex items-center justify-center group"
+        className="fixed bottom-14 right-10 z-50 w-16 h-16 bg-[#B98235] text-white rounded-full shadow-2xl hover:bg-[#98672A] transition-all flex items-center justify-center group"
       >
         <AnimatePresence mode="wait">
           {isOpen ? (
@@ -117,7 +117,7 @@ export default function Chatbot() {
             initial={{ opacity: 0, y: 100, scale: 0.8 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 100, scale: 0.8 }}
-            className="fixed bottom-24 right-10 z-50 w-96 max-w-[calc(100vw-3rem)] bg-white dark:bg-gray-900 rounded-2xl shadow-2xl overflow-hidden"
+            className="fixed bottom-24 right-10 z-50 w-96 max-w-[calc(100vw-3rem)] bg-white dark:bg-[#241D1A] rounded-2xl shadow-2xl overflow-hidden"
           >
             {/* Header */}
             <div className="bg-gradient-to-r from-blue-600 to-purple-600 p-4 text-white">
@@ -144,8 +144,8 @@ export default function Chatbot() {
                   <div
                     className={`max-w-[80%] px-4 py-2 rounded-2xl ${
                       message.isBot
-                        ? 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100'
-                        : 'bg-blue-600 text-white'
+                        ? 'bg-gray-100 dark:bg-[#241D1A] text-gray-900 dark:text-gray-100'
+                        : 'bg-[#B98235] text-white'
                     }`}
                   >
                     {message.text}
@@ -160,7 +160,7 @@ export default function Chatbot() {
                     <button
                       key={reply}
                       onClick={() => handleQuickReply(reply)}
-                      className="px-3 py-1 text-sm bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors"
+                      className="px-3 py-1 text-sm bg-blue-100 dark:bg-blue-900/30 text-[#B98235] dark:text-blue-400 rounded-full hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors"
                     >
                       {reply}
                     </button>
@@ -178,11 +178,11 @@ export default function Chatbot() {
                   onChange={(e) => setInputValue(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
                   placeholder="Type a message..."
-                  className="flex-1 px-4 py-2 rounded-full border dark:border-gray-700 bg-gray-50 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="flex-1 px-4 py-2 rounded-full border dark:border-gray-700 bg-gray-50 dark:bg-[#241D1A] focus:outline-none focus:ring-2 focus:ring-blue-600"
                 />
                 <button
                   onClick={handleSendMessage}
-                  className="w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center hover:bg-blue-700 transition-colors"
+                  className="w-10 h-10 bg-[#B98235] text-white rounded-full flex items-center justify-center hover:bg-[#98672A] transition-colors"
                 >
                   <Send size={18} />
                 </button>
