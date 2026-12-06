@@ -5,5 +5,9 @@
     "dev": "npm run dev --prefix studio",
     "build": "npm run build --prefix studio",
     "preview": "npm run preview --prefix studio"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0"
   }
 }
