@@ -93,10 +93,14 @@ export const STUDIO_INFO = {
 };
 
 export interface GalleryImageItem {
+  id?: string;
   url: string;
   alt: string;
   title?: string;
+  description?: string | null;
   category?: string;
+  cloudinaryPublicId?: string | null;
+  isFeatured?: boolean;
   source?: 'cloud' | 'local';
 }
 

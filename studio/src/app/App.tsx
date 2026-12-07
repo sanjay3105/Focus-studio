@@ -18,6 +18,7 @@ import { Toaster } from './components/ui/sonner';
 // Admin Pages & Components
 import Login from './pages/admin/Login';
 import Dashboard from './pages/admin/Dashboard';
+import Enquiries from './pages/admin/Enquiries';
 import GalleryManager from './components/admin/GalleryManager';
 import UploadImage from './components/admin/UploadImage';
 import AdminPlaceholder from './components/admin/AdminPlaceholder';
@@ -25,6 +26,7 @@ import AdminPlaceholder from './components/admin/AdminPlaceholder';
 const ADMIN_ROUTES = [
   '/login',
   '/dashboard',
+  '/enquiries',
   '/upload',
   '/gallery-manager',
   '/weddings',
@@ -135,6 +137,14 @@ export default function App() {
                 element={
                   <ProtectedRoute>
                     <Dashboard darkMode={darkMode} toggleDarkMode={toggleDarkMode} />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/enquiries"
+                element={
+                  <ProtectedRoute>
+                    <Enquiries darkMode={darkMode} toggleDarkMode={toggleDarkMode} />
                   </ProtectedRoute>
                 }
               />

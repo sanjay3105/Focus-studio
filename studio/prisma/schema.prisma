@@ -3,7 +3,99 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider = "postgresql"
+}
+
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+enum GallerySource {
+  CLOUDINARY
+  GOOGLE_SHEETS
+  LOCAL
+}
+
+enum WeddingProjectStatus {
+  DRAFT
+  IN_PROGRESS
+  PUBLISHED
+  ARCHIVED
+}
+
+model Enquiry {
+  id            String        @id @default(uuid())
+  customerName  String
+  email         String
+  phone         String
+  serviceType   String
+  eventDate     DateTime?
+  eventLocation String?
+  message       String?
+  status        EnquiryStatus @default(NEW)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([status])
+  @@index([serviceType])
+  @@index([createdAt])
+}
+
+model GalleryItem {
+  id                 String        @id @default(uuid())
+  title              String
+  description        String?
+  imageUrl           String        @unique
+  cloudinaryPublicId String?
+  category           String
+  source             GallerySource @default(CLOUDINARY)
+  isFeatured         Boolean       @default(false)
+  displayOrder       Int           @default(0)
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  @@index([category])
+  @@index([source])
+  @@index([isFeatured])
+  @@index([displayOrder])
+}
+
+model WeddingTemplate {
+  id           String           @id @default(uuid())
+  name         String           @unique
+  description  String?
+  thumbnailUrl String?
+  category     String
+  isActive     Boolean          @default(true)
+  projects     WeddingProject[]
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([category])
+  @@index([isActive])
+}
+
+model WeddingProject {
+  id           String               @id @default(uuid())
+  brideName    String
+  groomName    String
+  weddingDate  DateTime?
+  venue        String?
+  location     String?
+  contactPhone String?
+  contactEmail String?
+  description  String?
+  status       WeddingProjectStatus @default(DRAFT)
+  templateId   String?
+  template     WeddingTemplate?     @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  @@index([status])
+  @@index([weddingDate])
+  @@index([templateId])
 }

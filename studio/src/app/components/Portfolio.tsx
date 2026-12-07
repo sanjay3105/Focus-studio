@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Volume2, VolumeX, SkipForward, Images } from 'lucide-react';
 import { motion } from 'motion/react';
 import captureVideo from '../../assets/capture-moments.mp4';
-import { fetchGalleryFromSheets } from '../../lib/services';
+import { fetchGallery } from '../../lib/api/gallery';
 import { PORTFOLIO_IMAGES, type GalleryImageItem } from '../../lib/studioData';
 import {
   addGalleryImageFlow,
@@ -57,17 +57,27 @@ export default function Portfolio() {
   useEffect(() => {
     let active = true;
     async function loadGallery() {
-      const data = await fetchGalleryFromSheets();
-      if (active && data.length > 0) {
-        setImages(
-          data.map((item) => ({
-            url: item.url,
-            alt: item.title || item.category || 'Portfolio photo',
-            title: item.title,
-            category: item.category,
-            source: 'cloud' as const,
-          }))
-        );
+      try {
+        const res = await fetchGallery({ limit: 100 });
+        if (!active || res.items.length === 0) return;
+
+        const dbItems: GalleryImageItem[] = res.items.map((item) => ({
+          id: item.id,
+          url: item.imageUrl,
+          alt: item.title,
+          title: item.title,
+          description: item.description,
+          category: item.category,
+          cloudinaryPublicId: item.cloudinaryPublicId,
+          isFeatured: item.isFeatured,
+          source: 'cloud',
+        }));
+
+        const dbUrls = new Set(dbItems.map((i) => i.url));
+        const remainingLocal = PORTFOLIO_IMAGES.filter((img) => !dbUrls.has(img.url));
+        setImages([...dbItems, ...remainingLocal]);
+      } catch {
+        // Keep curated showcase images if backend is offline
       }
     }
     loadGallery();
@@ -78,20 +88,18 @@ export default function Portfolio() {
 
   const handleAdd = () => {
     addGalleryImageFlow('All', (newItem) => {
-      setImages((prev) => [...prev, newItem]);
+      setImages((prev) => [newItem, ...prev]);
     });
   };
 
-  const handleReplace = (oldUrl: string) => {
-    replaceGalleryImageFlow(oldUrl, (prevUrl, newUrl) => {
-      setImages((prev) =>
-        prev.map((img) => (img.url === prevUrl ? { ...img, url: newUrl } : img))
-      );
+  const handleReplace = (item: GalleryImageItem) => {
+    replaceGalleryImageFlow(item, (prevUrl, updated) => {
+      setImages((prev) => prev.map((img) => (img.url === prevUrl ? updated : img)));
     });
   };
 
-  const handleDelete = (url: string) => {
-    deleteGalleryImageFlow(url, (deletedUrl) => {
+  const handleDelete = (item: GalleryImageItem) => {
+    deleteGalleryImageFlow(item, (deletedUrl) => {
       setImages((prev) => prev.filter((img) => img.url !== deletedUrl));
     });
   };
@@ -99,21 +107,13 @@ export default function Portfolio() {
   const handleEdit = (item: GalleryImageItem) => {
     const nextTitle = window.prompt('Enter new photo title:', item.title || item.alt);
     if (!nextTitle || !nextTitle.trim()) return;
-    if (item.source === 'cloud') {
-      updateGalleryTitleFlow(item.url, nextTitle, (url, updatedTitle) => {
-        setImages((prev) =>
-          prev.map((img) =>
-            img.url === url ? { ...img, title: updatedTitle, alt: updatedTitle } : img
-          )
-        );
-      });
-    } else {
+    updateGalleryTitleFlow(item, nextTitle, (url, updatedTitle) => {
       setImages((prev) =>
         prev.map((img) =>
-          img.url === item.url ? { ...img, title: nextTitle.trim(), alt: nextTitle.trim() } : img
+          img.url === url ? { ...img, title: updatedTitle, alt: updatedTitle } : img
         )
       );
-    }
+    });
   };
 
   const openLightbox = (index: number) => {
@@ -160,12 +160,12 @@ export default function Portfolio() {
               onClick={() => openLightbox(index)}
               className="relative aspect-square overflow-hidden rounded-xl shadow-sm border border-[#E9E1D8] dark:border-[#3A302B] cursor-pointer group bg-[#F0E7DA] dark:bg-[#241D1A]"
             >
-              {user && (
+              {user && image.id && (
                 <div className="absolute top-2 right-2 z-20 opacity-0 group-hover:opacity-100 transition-opacity">
                   <InlineControls
-                    onReplace={() => handleReplace(image.url)}
+                    onReplace={() => handleReplace(image)}
                     onEdit={() => handleEdit(image)}
-                    onDelete={() => handleDelete(image.url)}
+                    onDelete={() => handleDelete(image)}
                   />
                 </div>
               )}

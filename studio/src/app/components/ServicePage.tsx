@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { ArrowLeft, CheckCircle2 } from 'lucide-react';
-import { fetchGalleryFromSheets } from '../../lib/services';
-import { SERVICE_DATA } from '../../lib/studioData';
+import { fetchGallery } from '../../lib/api/gallery';
+import { SERVICE_DATA, type GalleryImageItem } from '../../lib/studioData';
 import {
   addGalleryImageFlow,
   deleteGalleryImageFlow,
@@ -24,6 +24,15 @@ const DEFAULT_FALLBACK_IMAGES = [
   'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?q=80&w=800&auto=format&fit=crop',
 ];
 
+function toShowcaseItems(urls: string[], category: string): GalleryImageItem[] {
+  return urls.map((url, idx) => ({
+    url,
+    alt: `${category} sample ${idx + 1}`,
+    category,
+    source: 'local',
+  }));
+}
+
 export default function ServicePage({ serviceName, onBack, onBook }: ServicePageProps) {
   const { user } = useAuth();
 
@@ -35,26 +44,41 @@ export default function ServicePage({ serviceName, onBack, onBook }: ServicePage
     images: DEFAULT_FALLBACK_IMAGES,
   };
 
-  const [images, setImages] = useState<string[]>(data.images);
+  const [items, setItems] = useState<GalleryImageItem[]>(() =>
+    toShowcaseItems(data.images, serviceName)
+  );
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {
     let active = true;
-    const baseImages = SERVICE_DATA[serviceName]?.images || DEFAULT_FALLBACK_IMAGES;
-    setImages(baseImages);
+    const baseUrls = SERVICE_DATA[serviceName]?.images || DEFAULT_FALLBACK_IMAGES;
+    const baseItems = toShowcaseItems(baseUrls, serviceName);
+    setItems(baseItems);
     setLightboxOpen(false);
     setCurrentIndex(0);
 
     async function loadCategoryImages() {
-      const allData = await fetchGalleryFromSheets();
-      if (!active || allData.length === 0) return;
+      try {
+        const res = await fetchGallery({ category: serviceName, limit: 100 });
+        if (!active || res.items.length === 0) return;
 
-      const filtered = allData
-        .filter((item) => item.category === serviceName)
-        .map((item) => item.url);
-      if (filtered.length > 0) {
-        setImages(filtered);
+        const dbItems: GalleryImageItem[] = res.items.map((item) => ({
+          id: item.id,
+          url: item.imageUrl,
+          alt: item.title,
+          title: item.title,
+          description: item.description,
+          category: item.category,
+          cloudinaryPublicId: item.cloudinaryPublicId,
+          source: 'cloud',
+        }));
+
+        const dbUrls = new Set(dbItems.map((i) => i.url));
+        const remaining = baseItems.filter((img) => !dbUrls.has(img.url));
+        setItems([...dbItems, ...remaining]);
+      } catch {
+        // Keep curated showcase images if backend is offline
       }
     }
 
@@ -64,21 +88,21 @@ export default function ServicePage({ serviceName, onBack, onBook }: ServicePage
     };
   }, [serviceName]);
 
-  const handleDelete = (url: string) => {
-    deleteGalleryImageFlow(url, (deletedUrl) => {
-      setImages((prev) => prev.filter((img) => img !== deletedUrl));
+  const handleDelete = (item: GalleryImageItem) => {
+    deleteGalleryImageFlow(item, (deletedUrl) => {
+      setItems((prev) => prev.filter((img) => img.url !== deletedUrl));
     });
   };
 
-  const handleReplace = (oldUrl: string) => {
-    replaceGalleryImageFlow(oldUrl, (prevUrl, newUrl) => {
-      setImages((prev) => prev.map((img) => (img === prevUrl ? newUrl : img)));
+  const handleReplace = (item: GalleryImageItem) => {
+    replaceGalleryImageFlow(item, (prevUrl, updated) => {
+      setItems((prev) => prev.map((img) => (img.url === prevUrl ? updated : img)));
     });
   };
 
   const handleAdd = () => {
     addGalleryImageFlow(serviceName, (newItem) => {
-      setImages((prev) => [...prev, newItem.url]);
+      setItems((prev) => [newItem, ...prev]);
     });
   };
 
@@ -86,6 +110,8 @@ export default function ServicePage({ serviceName, onBack, onBook }: ServicePage
     setCurrentIndex(index);
     setLightboxOpen(true);
   };
+
+  const imageUrls = items.map((i) => i.url);
 
   return (
     <div className="pt-24 min-h-screen bg-[#F8F5F0] dark:bg-[#1A1512] pb-20 transition-colors">
@@ -121,14 +147,14 @@ export default function ServicePage({ serviceName, onBack, onBook }: ServicePage
           <div className="mb-16">
             {serviceName === 'Newborn Shoot' ? (
               <div className="flex flex-col gap-10">
-                {Array.from({ length: Math.ceil(images.length / 5) }, (_, i) =>
-                  images.slice(i * 5, i * 5 + 5)
-                ).map((rowImages, rowIndex) => (
+                {Array.from({ length: Math.ceil(items.length / 5) }, (_, i) =>
+                  items.slice(i * 5, i * 5 + 5)
+                ).map((rowItems, rowIndex) => (
                   <div
                     key={rowIndex}
                     className="flex flex-col md:flex-row justify-center items-center gap-6 md:gap-0 md:-space-x-12 overflow-visible py-4 max-w-6xl mx-auto"
                   >
-                    {rowImages.map((img, idx) => {
+                    {rowItems.map((item, idx) => {
                       const globalIdx = rowIndex * 5 + idx;
                       const rotation = idx % 2 === 0 ? 'md:rotate-[-4deg]' : 'md:rotate-[4deg]';
                       const translation =
@@ -136,7 +162,7 @@ export default function ServicePage({ serviceName, onBack, onBook }: ServicePage
 
                       return (
                         <motion.div
-                          key={`${img}-${globalIdx}`}
+                          key={`${item.url}-${globalIdx}`}
                           initial={{ opacity: 0, y: 16 }}
                           whileInView={{ opacity: 1, y: 0 }}
                           viewport={{ once: true }}
@@ -144,11 +170,11 @@ export default function ServicePage({ serviceName, onBack, onBook }: ServicePage
                           onClick={() => openLightbox(globalIdx)}
                           className={`relative ${rotation} ${translation} transition-transform hover:scale-105 hover:z-10 cursor-pointer group`}
                         >
-                          {user && (
+                          {user && item.id && (
                             <div className="absolute -top-4 -right-4 z-30 opacity-0 group-hover:opacity-100 transition-opacity">
                               <InlineControls
-                                onReplace={() => handleReplace(img)}
-                                onDelete={() => handleDelete(img)}
+                                onReplace={() => handleReplace(item)}
+                                onDelete={() => handleDelete(item)}
                               />
                             </div>
                           )}
@@ -157,8 +183,8 @@ export default function ServicePage({ serviceName, onBack, onBook }: ServicePage
                           <div className="bg-white dark:bg-[#F8F5F0] p-3 shadow-lg border border-[#E9E1D8] rounded-sm">
                             <div className="w-60 sm:w-64 h-72 sm:h-80 overflow-hidden">
                               <img
-                                src={img}
-                                alt={`${serviceName} sample ${globalIdx + 1}`}
+                                src={item.url}
+                                alt={item.alt}
                                 loading="lazy"
                                 className="w-full h-full object-cover"
                               />
@@ -185,7 +211,7 @@ export default function ServicePage({ serviceName, onBack, onBook }: ServicePage
                       : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5'
                 }
               >
-                {images.map((img, idx) => {
+                {items.map((item, idx) => {
                   let spanClass = '';
                   if (serviceName === 'Prewedding' || serviceName === 'Wedding') {
                     if (idx === 0) spanClass = 'md:col-span-4 md:row-span-2';
@@ -219,7 +245,7 @@ export default function ServicePage({ serviceName, onBack, onBook }: ServicePage
 
                   return (
                     <motion.div
-                      key={`${img}-${idx}`}
+                      key={`${item.url}-${idx}`}
                       initial={{ opacity: 0, scale: 0.96 }}
                       whileInView={{ opacity: 1, scale: 1 }}
                       viewport={{ once: true }}
@@ -227,17 +253,17 @@ export default function ServicePage({ serviceName, onBack, onBook }: ServicePage
                       onClick={() => openLightbox(idx)}
                       className={`rounded-2xl overflow-hidden shadow-md border border-[#E9E1D8] dark:border-[#3A302B] group relative cursor-pointer ${spanClass}`}
                     >
-                      {user && (
+                      {user && item.id && (
                         <div className="absolute top-2 right-2 z-20 opacity-0 group-hover:opacity-100 transition-opacity">
                           <InlineControls
-                            onReplace={() => handleReplace(img)}
-                            onDelete={() => handleDelete(img)}
+                            onReplace={() => handleReplace(item)}
+                            onDelete={() => handleDelete(item)}
                           />
                         </div>
                       )}
                       <img
-                        src={img}
-                        alt={`${serviceName} sample ${idx + 1}`}
+                        src={item.url}
+                        alt={item.alt}
                         loading="lazy"
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                       />
@@ -292,10 +318,10 @@ export default function ServicePage({ serviceName, onBack, onBook }: ServicePage
         <Lightbox
           isOpen={lightboxOpen}
           onClose={() => setLightboxOpen(false)}
-          images={images}
+          images={imageUrls}
           currentIndex={currentIndex}
-          onPrev={() => setCurrentIndex((prev) => (prev - 1 + images.length) % images.length)}
-          onNext={() => setCurrentIndex((prev) => (prev + 1) % images.length)}
+          onPrev={() => setCurrentIndex((prev) => (prev - 1 + imageUrls.length) % imageUrls.length)}
+          onNext={() => setCurrentIndex((prev) => (prev + 1) % imageUrls.length)}
         />
       </div>
     </div>

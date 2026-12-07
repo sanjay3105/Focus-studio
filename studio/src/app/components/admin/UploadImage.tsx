@@ -1,14 +1,11 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { AlertCircle, CheckCircle2, Cloud, Database, Link as LinkIcon, Upload, X } from 'lucide-react';
 import { toast } from 'sonner';
 import AdminLayout from './AdminLayout';
-import {
-  isCloudinaryConfigured,
-  isSheetsConfigured,
-  syncWithGoogleSheets,
-  uploadToCloudinary,
-} from '../../../lib/services';
+import { createGalleryItem } from '../../../lib/api/gallery';
+import { isCloudinaryConfigured, uploadToCloudinary } from '../../../lib/services';
 import { SERVICES_LIST } from '../../../lib/studioData';
 
 interface UploadImageProps {
@@ -17,10 +14,13 @@ interface UploadImageProps {
 }
 
 export default function UploadImage({ darkMode, toggleDarkMode }: UploadImageProps) {
+  const navigate = useNavigate();
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
   const [category, setCategory] = useState<string>('Wedding');
+  const [isFeatured, setIsFeatured] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
 
   useEffect(() => {
@@ -38,7 +38,7 @@ export default function UploadImage({ darkMode, toggleDarkMode }: UploadImagePro
     if (!selected) return;
 
     if (!selected.type.startsWith('image/')) {
-      toast.error('Please select a valid image file (JPG, PNG, WEBP, etc.).');
+      toast.error('Please select a valid image file (JPG, PNG, WEBP, AVIF).');
       return;
     }
     setFile(selected);
@@ -50,23 +50,29 @@ export default function UploadImage({ darkMode, toggleDarkMode }: UploadImagePro
       toast.error('Please provide both a photo and a title.');
       return;
     }
-    if (!isCloudinaryConfigured || !isSheetsConfigured) {
-      toast.error('Cloudinary and Google Sheets environment variables must be configured first.');
+    if (!isCloudinaryConfigured) {
+      toast.error('Cloudinary environment variables must be configured before uploading.');
       return;
     }
 
     setIsUploading(true);
     try {
-      const imageUrl = await uploadToCloudinary(file);
-      await syncWithGoogleSheets({
+      const { secureUrl, publicId } = await uploadToCloudinary(file);
+      await createGalleryItem({
         title: title.trim(),
+        description: description.trim() || null,
+        imageUrl: secureUrl,
+        cloudinaryPublicId: publicId || null,
         category,
-        url: imageUrl,
+        source: 'CLOUDINARY',
+        isFeatured,
       });
 
-      toast.success('Photo uploaded and synced successfully!');
+      toast.success('Photo uploaded to Cloudinary and saved to PostgreSQL!');
       setFile(null);
       setTitle('');
+      setDescription('');
+      setIsFeatured(false);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Upload failed.');
     } finally {
@@ -74,29 +80,36 @@ export default function UploadImage({ darkMode, toggleDarkMode }: UploadImagePro
     }
   };
 
-  const readyToUpload = isCloudinaryConfigured && isSheetsConfigured;
-
   return (
     <AdminLayout darkMode={darkMode} toggleDarkMode={toggleDarkMode}>
-      <header className="mb-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#B98235] mb-2">
-          Cloud Media
-        </p>
-        <h1 className="text-3xl font-bold text-[#241D1A] dark:text-white font-serif">
-          Upload Studio Photos
-        </h1>
-        <p className="text-sm text-[#77716D] dark:text-[#D8CEC4] mt-1">
-          Upload high-resolution photographs to Cloudinary and index them by service category.
-        </p>
+      <header className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#B98235] mb-2">
+            Cloudinary + PostgreSQL
+          </p>
+          <h1 className="text-3xl font-bold text-[#241D1A] dark:text-white font-serif">
+            Upload Studio Photos
+          </h1>
+          <p className="text-sm text-[#77716D] dark:text-[#D8CEC4] mt-1">
+            Upload high-resolution photographs to Cloudinary and persist metadata in PostgreSQL.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => navigate('/gallery-manager')}
+          className="px-4 py-2.5 rounded-xl bg-white dark:bg-[#241D1A] border border-[#E9E1D8] dark:border-[#3A302B] text-xs font-semibold text-[#241D1A] dark:text-white hover:border-[#B98235] cursor-pointer self-start sm:self-auto"
+        >
+          View Gallery Manager →
+        </button>
       </header>
 
-      {!readyToUpload && (
+      {!isCloudinaryConfigured && (
         <div className="mb-6 max-w-4xl p-4 rounded-2xl bg-[#F0E7DA] dark:bg-[#322925] border border-[#E8CFA8] dark:border-[#B98235]/40 text-xs text-[#241D1A] dark:text-[#E8CFA8] flex items-start gap-3">
           <AlertCircle size={18} className="text-[#B98235] shrink-0 mt-0.5" />
           <span>
-            Configure <code className="font-mono">VITE_CLOUDINARY_CLOUD_NAME</code>,{' '}
-            <code className="font-mono">VITE_CLOUDINARY_UPLOAD_PRESET</code>, and{' '}
-            <code className="font-mono">VITE_GOOGLE_SHEET_API</code> to enable live uploads.
+            Configure <code className="font-mono">VITE_CLOUDINARY_CLOUD_NAME</code> and{' '}
+            <code className="font-mono">VITE_CLOUDINARY_UPLOAD_PRESET</code> to enable image uploads.
           </span>
         </div>
       )}
@@ -147,7 +160,7 @@ export default function UploadImage({ darkMode, toggleDarkMode }: UploadImagePro
                 <Upload className="text-[#B98235]" size={32} />
               </div>
               <h3 className="text-lg font-serif font-bold text-[#241D1A] dark:text-white mb-1">
-                Drag & Drop a Photograph
+                Drag &amp; Drop a Photograph
               </h3>
               <p className="text-xs text-[#77716D] dark:text-[#D8CEC4] mb-5">
                 Supports JPG, PNG, AVIF, and WebP
@@ -160,9 +173,9 @@ export default function UploadImage({ darkMode, toggleDarkMode }: UploadImagePro
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
-          <div className="space-y-5">
+          <div className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#77716D] dark:text-[#D8CEC4] mb-2">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#77716D] dark:text-[#D8CEC4] mb-1.5">
                 Photo Title *
               </label>
               <input
@@ -176,7 +189,20 @@ export default function UploadImage({ darkMode, toggleDarkMode }: UploadImagePro
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#77716D] dark:text-[#D8CEC4] mb-2">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#77716D] dark:text-[#D8CEC4] mb-1.5">
+                Description
+              </label>
+              <input
+                type="text"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                className="w-full bg-[#F8F5F0] dark:bg-[#1A1512] border border-[#E9E1D8] dark:border-[#3A302B] rounded-xl px-4 py-3 text-sm text-[#241D1A] dark:text-white focus:border-[#B98235] focus:outline-none"
+                placeholder="Optional caption or location note"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#77716D] dark:text-[#D8CEC4] mb-1.5">
                 Service Category
               </label>
               <select
@@ -191,22 +217,32 @@ export default function UploadImage({ darkMode, toggleDarkMode }: UploadImagePro
                 ))}
               </select>
             </div>
+
+            <label className="flex items-center gap-2.5 text-sm text-[#241D1A] dark:text-white cursor-pointer pt-1">
+              <input
+                type="checkbox"
+                checked={isFeatured}
+                onChange={(e) => setIsFeatured(e.target.checked)}
+                className="accent-[#B98235] w-4 h-4"
+              />
+              <span>Mark as featured portfolio photograph</span>
+            </label>
           </div>
 
           <div className="bg-[#F8F5F0] dark:bg-[#1A1512] rounded-2xl p-6 border border-[#E9E1D8] dark:border-[#3A302B] flex flex-col justify-between">
             <div>
               <h4 className="font-serif font-bold text-[#241D1A] dark:text-white mb-4 flex items-center gap-2">
                 <Database className="text-[#B98235]" size={18} />
-                Cloud Sync Pipeline
+                Upload Pipeline
               </h4>
               <ul className="space-y-3 text-xs text-[#77716D] dark:text-[#D8CEC4]">
                 <li className="flex items-center gap-2.5">
                   <Cloud size={15} className="text-[#B98235]" />
-                  <span>Uploads image to Cloudinary CDN</span>
+                  <span>Uploads file to Cloudinary CDN and receives public ID</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <LinkIcon size={15} className="text-[#B98235]" />
-                  <span>Indexes title & category in Google Sheets</span>
+                  <span>Saves metadata securely to Supabase PostgreSQL via Prisma</span>
                 </li>
               </ul>
             </div>
@@ -223,10 +259,10 @@ export default function UploadImage({ darkMode, toggleDarkMode }: UploadImagePro
                     transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
                     className="w-4 h-4 border-2 border-white border-t-transparent rounded-full"
                   />
-                  Uploading...
+                  Uploading &amp; Saving...
                 </>
               ) : (
-                'Start Upload & Sync'
+                'Upload & Save to Gallery'
               )}
             </button>
           </div>

@@ -1,10 +1,10 @@
 import { toast } from 'sonner';
+import { uploadToCloudinary } from '../../../lib/services';
 import {
-  deleteSheetItem,
-  syncWithGoogleSheets,
-  updateSheetItem,
-  uploadToCloudinary,
-} from '../../../lib/services';
+  createGalleryItem,
+  deleteGalleryItem,
+  updateGalleryItem,
+} from '../../../lib/api/gallery';
 import type { GalleryImageItem } from '../../../lib/studioData';
 
 function pickImageFile(): Promise<File | null> {
@@ -29,12 +29,29 @@ export async function addGalleryImageFlow(
   const title = window.prompt('Enter photo title:', `${category} Photo`)?.trim();
   if (!title) return;
 
-  const toastId = toast.loading('Uploading image to Cloudinary...');
+  const toastId = toast.loading('Uploading photo to Cloudinary...');
   try {
-    const url = await uploadToCloudinary(file);
-    await syncWithGoogleSheets({ title, category, url });
-    onAdded({ url, alt: title, title, category, source: 'cloud' });
-    toast.success('Uploaded and synced successfully', { id: toastId });
+    const { secureUrl, publicId } = await uploadToCloudinary(file);
+    const saved = await createGalleryItem({
+      title,
+      category: category === 'All' ? 'Wedding' : category,
+      imageUrl: secureUrl,
+      cloudinaryPublicId: publicId || null,
+      source: 'CLOUDINARY',
+    });
+
+    onAdded({
+      id: saved.id,
+      url: saved.imageUrl,
+      alt: saved.title,
+      title: saved.title,
+      description: saved.description,
+      category: saved.category,
+      cloudinaryPublicId: saved.cloudinaryPublicId,
+      isFeatured: saved.isFeatured,
+      source: 'cloud',
+    });
+    toast.success('Uploaded and saved to database!', { id: toastId });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Upload failed';
     toast.error(message, { id: toastId });
@@ -42,18 +59,30 @@ export async function addGalleryImageFlow(
 }
 
 export async function replaceGalleryImageFlow(
-  oldUrl: string,
-  onReplaced: (oldUrl: string, newUrl: string) => void
+  item: GalleryImageItem,
+  onReplaced: (oldUrl: string, updated: GalleryImageItem) => void
 ) {
+  if (!item.id) {
+    toast.info('Built-in showcase photos cannot be replaced directly. Upload a new photo instead.');
+    return;
+  }
+
   const file = await pickImageFile();
   if (!file) return;
 
   const toastId = toast.loading('Replacing image...');
   try {
-    const newUrl = await uploadToCloudinary(file);
-    await updateSheetItem(oldUrl, { url: newUrl });
-    onReplaced(oldUrl, newUrl);
-    toast.success('Image replaced successfully', { id: toastId });
+    const { secureUrl, publicId } = await uploadToCloudinary(file);
+    const updated = await updateGalleryItem(item.id, {
+      imageUrl: secureUrl,
+      cloudinaryPublicId: publicId || null,
+    });
+    onReplaced(item.url, {
+      ...item,
+      url: updated.imageUrl,
+      cloudinaryPublicId: updated.cloudinaryPublicId,
+    });
+    toast.success('Image replaced in database', { id: toastId });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Failed to replace image';
     toast.error(message, { id: toastId });
@@ -61,16 +90,25 @@ export async function replaceGalleryImageFlow(
 }
 
 export async function deleteGalleryImageFlow(
-  url: string,
+  item: GalleryImageItem,
   onDeleted: (url: string) => void
 ) {
-  if (!window.confirm('Are you sure you want to delete this photo?')) return;
+  if (!item.id) {
+    toast.info('Built-in showcase photos are read-only.');
+    return;
+  }
+
+  if (!window.confirm(`Delete "${item.title || item.alt}" from gallery?`)) return;
 
   const toastId = toast.loading('Deleting photo...');
   try {
-    await deleteSheetItem(url);
-    onDeleted(url);
-    toast.success('Photo deleted', { id: toastId });
+    const res = await deleteGalleryItem(item.id);
+    onDeleted(item.url);
+    if (res.warning) {
+      toast.warning(`Deleted from database (${res.warning})`, { id: toastId });
+    } else {
+      toast.success('Photo deleted from database and Cloudinary', { id: toastId });
+    }
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Failed to delete photo';
     toast.error(message, { id: toastId });
@@ -78,17 +116,22 @@ export async function deleteGalleryImageFlow(
 }
 
 export async function updateGalleryTitleFlow(
-  url: string,
+  item: GalleryImageItem,
   newTitle: string,
   onUpdated: (url: string, title: string) => void
 ) {
   const trimmed = newTitle.trim();
   if (!trimmed) return;
 
+  if (!item.id) {
+    toast.info('Built-in showcase photos cannot be edited.');
+    return;
+  }
+
   const toastId = toast.loading('Updating photo title...');
   try {
-    await updateSheetItem(url, { title: trimmed });
-    onUpdated(url, trimmed);
+    const updated = await updateGalleryItem(item.id, { title: trimmed });
+    onUpdated(item.url, updated.title);
     toast.success('Title updated', { id: toastId });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Failed to update title';

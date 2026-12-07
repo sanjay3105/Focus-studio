@@ -10,6 +10,7 @@ import {
   LayoutTemplate,
   LogOut,
   Menu,
+  MessageSquare,
   Moon,
   Settings,
   Sun,
@@ -33,6 +34,7 @@ interface NavItem {
 
 const ADMIN_NAV_ITEMS: NavItem[] = [
   { label: 'Dashboard', to: '/dashboard', icon: LayoutDashboard },
+  { label: 'Enquiries', to: '/enquiries', icon: MessageSquare },
   { label: 'Weddings', to: '/weddings', icon: Heart, badge: 'Soon' },
   { label: 'Templates', to: '/templates', icon: LayoutTemplate, badge: 'Soon' },
   { label: 'Gallery', to: '/gallery-manager', icon: Image },
