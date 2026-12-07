@@ -12,7 +12,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   const location = useLocation();
 
   if (loading) {
-    return <Loading />;
+    return <Loading message="Verifying admin session..." />;
   }
 
   if (!user) {

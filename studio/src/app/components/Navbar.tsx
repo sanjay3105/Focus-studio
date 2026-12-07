@@ -1,11 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
-import { Menu, X, Moon, Sun, LogOut, ArrowLeft } from 'lucide-react';
+import { Menu, X, Moon, Sun, LogOut, ArrowLeft, LayoutDashboard, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { signOut } from 'firebase/auth';
-import { auth } from '../../lib/firebase';
-
+import { SERVICES_LIST } from '../../lib/studioData';
 import logoImg from '../../assets/logo.jpeg';
 
 interface NavbarProps {
@@ -16,14 +14,14 @@ interface NavbarProps {
   currentPage: 'home' | 'service';
 }
 
-export default function Navbar({ 
-  darkMode, 
-  toggleDarkMode, 
-  onNavigateService, 
-  onNavigateHome, 
-  currentPage 
+export default function Navbar({
+  darkMode,
+  toggleDarkMode,
+  onNavigateService,
+  onNavigateHome,
+  currentPage,
 }: NavbarProps) {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
@@ -34,7 +32,8 @@ export default function Navbar({
 
   const handleLogout = async () => {
     try {
-      await signOut(auth);
+      await logout();
+      setIsMobileMenuOpen(false);
       navigate('/');
     } catch (error) {
       console.error('Logout failed', error);
@@ -89,107 +88,185 @@ export default function Navbar({
   const navLinks = [
     { name: 'Home', id: 'hero' },
     { name: 'About us', id: 'about' },
+    { name: 'Portfolio', id: 'portfolio' },
     { name: 'Services', id: 'services' },
     { name: 'Contact', id: 'contact' },
   ];
 
-
-  const isSolidNav = isScrolled || currentPage === 'service';
+  const isSolidNav = isScrolled || currentPage === 'service' || isMobileMenuOpen;
 
   return (
     <motion.nav
-      ref={navRef as any}
+      ref={navRef as React.RefObject<HTMLElement>}
       initial={{ y: -100 }}
       animate={{ y: isVisible ? 0 : -100 }}
       transition={{ duration: 0.25, ease: 'easeInOut' }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isSolidNav
-          ? 'bg-white dark:bg-[#1A1512] border-b border-[#E9E1D8] dark:border-[#3A302B] shadow-sm'
-          : 'bg-transparent border-b border-transparent'
+          ? 'bg-white/95 dark:bg-[#1A1512]/95 backdrop-blur-md border-b border-[#E9E1D8] dark:border-[#3A302B] shadow-sm'
+          : 'bg-gradient-to-b from-black/50 to-transparent border-b border-transparent'
       }`}
     >
-      <div className="container mx-auto px-6 py-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3 min-w-[150px]">
+      <div className="container mx-auto px-4 sm:px-6 py-3.5">
+        <div className="flex items-center justify-between gap-4">
+          {/* Brand */}
+          <div className="flex items-center gap-3 min-w-0">
             {currentPage === 'service' && (
               <button
                 type="button"
                 onClick={() => onNavigateHome('services')}
                 aria-label="Back to services"
-                className="w-10 h-10 rounded-full bg-[#F8F5F0] dark:bg-[#322925] border border-[#E9E1D8] dark:border-[#3A302B] text-[#241D1A] dark:text-white hover:bg-[#B98235] hover:text-white hover:border-[#B98235] flex items-center justify-center transition-colors cursor-pointer"
+                className="w-9 h-9 rounded-full bg-[#F8F5F0] dark:bg-[#322925] border border-[#E9E1D8] dark:border-[#3A302B] text-[#241D1A] dark:text-white hover:bg-[#B98235] hover:text-white hover:border-[#B98235] flex items-center justify-center transition-colors cursor-pointer shrink-0"
               >
-                <ArrowLeft size={18} />
+                <ArrowLeft size={16} />
               </button>
             )}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.2 }}
+            <button
+              type="button"
               onClick={() => onNavigateHome(currentPage === 'service' ? 'services' : 'hero')}
-              className={`flex items-center gap-2 text-2xl font-bold transition-colors cursor-pointer ${
+              className={`flex items-center gap-2.5 text-xl sm:text-2xl font-serif font-bold transition-colors cursor-pointer ${
                 isSolidNav ? 'text-[#241D1A] dark:text-white' : 'text-white'
               }`}
             >
-              <img src={logoImg} alt="FocusStudio Logo" className="w-10 h-10 rounded-full object-cover" />
-              <span>FocusStudio</span>
-            </motion.div>
+              <img
+                src={logoImg}
+                alt="FocusStudio Logo"
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover border border-[#E8CFA8]/50"
+              />
+              <span className="truncate">FocusStudio</span>
+            </button>
           </div>
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:flex flex-1 justify-center items-center gap-8">
-            {navLinks.map((link, index) => (
+          <div className="hidden lg:flex flex-1 justify-center items-center gap-7">
+            {navLinks.map((link) => (
               <div key={link.id} className="relative">
-                <motion.button
-                  initial={{ opacity: 0, y: -20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.1 * index }}
+                <button
+                  type="button"
                   onClick={() => {
                     if (link.id === 'services') {
-                      setIsServicesOpen(!isServicesOpen);
+                      setIsServicesOpen((prev) => !prev);
                     } else if (link.id === 'hero') {
                       onNavigateHome();
+                      setIsServicesOpen(false);
                     } else {
                       scrollToSection(link.id);
                       setIsServicesOpen(false);
                     }
                   }}
-                  className={`transition-colors font-semibold tracking-wider uppercase text-xs flex items-center gap-1 ${
+                  className={`transition-colors font-semibold tracking-wider uppercase text-xs flex items-center gap-1 cursor-pointer ${
                     isSolidNav
                       ? 'text-[#241D1A] dark:text-white hover:text-[#B98235] dark:hover:text-[#E8CFA8]'
                       : 'text-white hover:text-[#E8CFA8]'
                   }`}
                 >
                   {link.name}
-                </motion.button>
-                {link.id === 'services' && isServicesOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 10 }}
-                    className="absolute top-full mt-4 left-1/2 -translate-x-1/2 bg-white border border-[#E9E1D8] rounded-2xl shadow-lg py-2 w-48 overflow-hidden"
-                  >
-                    {['Wedding', 'Prewedding', 'Postwedding', 'Engagement', 'Birthday', 'Baby Shower', 'Newborn Shoot', 'Candid Photography', 'School & College Function'].map((service) => (
-                      <button
-                        key={service}
-                        onClick={() => {
-                          onNavigateService(service);
-                          setIsServicesOpen(false);
-                        }}
-                        className="block w-full text-left px-4 py-3 text-sm text-[#241D1A] hover:bg-[#F0E7DA] hover:text-[#B98235] transition-colors"
-                      >
-                        {service}
-                      </button>
-                    ))}
-                  </motion.div>
-                )}
+                  {link.id === 'services' && (
+                    <ChevronDown
+                      size={14}
+                      className={`transition-transform duration-200 ${isServicesOpen ? 'rotate-180' : ''}`}
+                    />
+                  )}
+                </button>
+
+                <AnimatePresence>
+                  {link.id === 'services' && isServicesOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 8 }}
+                      transition={{ duration: 0.18 }}
+                      className="absolute top-full mt-4 left-1/2 -translate-x-1/2 bg-white dark:bg-[#241D1A] border border-[#E9E1D8] dark:border-[#3A302B] rounded-2xl shadow-xl py-2 w-56 overflow-hidden"
+                    >
+                      {SERVICES_LIST.map((service) => (
+                        <button
+                          type="button"
+                          key={service}
+                          onClick={() => {
+                            onNavigateService(service);
+                            setIsServicesOpen(false);
+                          }}
+                          className="block w-full text-left px-4 py-2.5 text-sm text-[#241D1A] dark:text-[#D8CEC4] hover:bg-[#F0E7DA] dark:hover:bg-[#322925] hover:text-[#B98235] dark:hover:text-[#E8CFA8] transition-colors cursor-pointer"
+                        >
+                          {service}
+                        </button>
+                      ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             ))}
           </div>
 
-          <div className="hidden lg:flex items-center gap-4 min-w-[200px] justify-end">
+          {/* Desktop Actions */}
+          <div className="hidden lg:flex items-center gap-3 justify-end">
             <button
+              type="button"
               onClick={toggleDarkMode}
-              className={`p-3 rounded-full transition-colors ${
+              aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              className={`p-2.5 rounded-full transition-colors cursor-pointer ${
+                isSolidNav
+                  ? 'hover:bg-[#F0E7DA] dark:hover:bg-[#322925] text-[#241D1A] dark:text-white'
+                  : 'hover:bg-white/15 text-white'
+              }`}
+            >
+              {darkMode ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+
+            {user ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => navigate('/dashboard')}
+                  className={`px-4 py-2 rounded-full text-sm font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
+                    isSolidNav
+                      ? 'bg-[#F0E7DA] dark:bg-[#322925] text-[#241D1A] dark:text-[#E8CFA8] hover:bg-[#E8CFA8]/60'
+                      : 'bg-white/15 text-white hover:bg-white/25'
+                  }`}
+                >
+                  <LayoutDashboard size={15} />
+                  Dashboard
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="px-4 py-2 bg-[#B98235] text-white rounded-full text-sm font-semibold hover:bg-[#98672A] transition-colors flex items-center gap-1.5 cursor-pointer"
+                >
+                  <LogOut size={15} />
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => navigate('/login')}
+                  className={`px-4 py-2 rounded-full text-sm transition-colors font-semibold cursor-pointer ${
+                    isSolidNav
+                      ? 'text-[#241D1A] dark:text-white hover:bg-[#F0E7DA] dark:hover:bg-[#322925] hover:text-[#B98235]'
+                      : 'text-white hover:bg-white/15'
+                  }`}
+                >
+                  Admin
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('contact')}
+                  className="px-5 py-2 bg-[#B98235] text-white rounded-full text-sm hover:bg-[#98672A] transition-colors font-semibold cursor-pointer"
+                >
+                  Book Now
+                </button>
+              </>
+            )}
+          </div>
+
+          {/* Mobile Menu Controls */}
+          <div className="lg:hidden flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleDarkMode}
+              aria-label="Toggle theme"
+              className={`p-2 rounded-full transition-colors ${
                 isSolidNav
                   ? 'hover:bg-[#F0E7DA] dark:hover:bg-[#322925] text-[#241D1A] dark:text-white'
                   : 'hover:bg-white/15 text-white'
@@ -197,60 +274,17 @@ export default function Navbar({
             >
               {darkMode ? <Sun size={20} /> : <Moon size={20} />}
             </button>
-
-            {user ? (
-              <button
-                onClick={handleLogout}
-                className="px-6 py-2 bg-[#B98235] text-white rounded-[30px] hover:bg-[#98672A] transition-colors flex items-center gap-2"
-              >
-                <LogOut size={16} />
-                Logout
-              </button>
-            ) : (
-              <button
-                onClick={() => navigate('/login')}
-                className={`px-6 py-2 rounded-[30px] transition-colors font-semibold ${
-                  isSolidNav
-                    ? 'text-[#241D1A] dark:text-white hover:bg-[#F0E7DA] dark:hover:bg-[#322925] hover:text-[#B98235]'
-                    : 'text-white hover:bg-white/15'
-                }`}
-              >
-                Admin
-              </button>
-            )}
-
-            <motion.button
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.4 }}
-              onClick={() => scrollToSection('contact')}
-              className="px-6 py-2 bg-[#B98235] text-white rounded-[30px] hover:bg-[#98672A] transition-colors font-semibold"
-            >
-              Book Now
-            </motion.button>
-          </div>
-
-
-          {/* Mobile Menu Button */}
-          <div className="lg:hidden flex items-center gap-4">
             <button
-              onClick={toggleDarkMode}
-              className={`p-2 rounded-full transition-colors ${
-                isSolidNav
-                  ? 'hover:bg-[#F0E7DA] text-[#241D1A]'
-                  : 'hover:bg-white/15 text-white'
+              type="button"
+              onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+              aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+              className={`p-2 transition-colors ${
+                isSolidNav ? 'text-[#241D1A] dark:text-white' : 'text-white'
               }`}
-            >
-              {darkMode ? <Sun size={20} /> : <Moon size={20} />}
-            </button>
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className={`p-3 transition-colors ${isSolidNav ? 'text-[#241D1A]' : 'text-white'}`}
             >
               {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
           </div>
-
         </div>
 
         {/* Mobile Menu */}
@@ -260,34 +294,45 @@ export default function Navbar({
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
-              className="lg:hidden mt-4 pb-4"
+              className="lg:hidden mt-3 pb-4 overflow-hidden"
             >
               {navLinks.map((link) => (
                 <div key={link.id}>
                   <button
+                    type="button"
                     onClick={() => {
                       if (link.id === 'services') {
-                        setIsServicesOpen(!isServicesOpen);
+                        setIsServicesOpen((prev) => !prev);
+                      } else if (link.id === 'hero') {
+                        onNavigateHome();
+                        setIsMobileMenuOpen(false);
                       } else {
                         scrollToSection(link.id);
                         setIsServicesOpen(false);
                       }
                     }}
-                    className="flex justify-between items-center w-full text-left py-3 text-[#241D1A] hover:text-[#B98235] font-semibold uppercase text-sm tracking-wide border-b border-[#E9E1D8] last:border-0"
+                    className="flex justify-between items-center w-full text-left py-3 text-[#241D1A] dark:text-white hover:text-[#B98235] font-semibold uppercase text-sm tracking-wide border-b border-[#E9E1D8] dark:border-[#3A302B]"
                   >
-                    {link.name}
+                    <span>{link.name}</span>
+                    {link.id === 'services' && (
+                      <ChevronDown
+                        size={16}
+                        className={`transition-transform ${isServicesOpen ? 'rotate-180' : ''}`}
+                      />
+                    )}
                   </button>
                   {link.id === 'services' && isServicesOpen && (
-                    <div className="pl-4 py-2 flex flex-col gap-3 border-b border-[#E9E1D8]">
-                      {['Wedding', 'Prewedding', 'Postwedding', 'Engagement', 'Birthday', 'Baby Shower', 'Newborn Shoot', 'Candid Photography', 'School & College Function'].map((service) => (
+                    <div className="pl-4 py-2 flex flex-col gap-2.5 border-b border-[#E9E1D8] dark:border-[#3A302B]">
+                      {SERVICES_LIST.map((service) => (
                         <button
+                          type="button"
                           key={service}
                           onClick={() => {
                             onNavigateService(service);
                             setIsServicesOpen(false);
                             setIsMobileMenuOpen(false);
                           }}
-                          className="text-left text-sm font-medium text-[#77716D] hover:text-[#B98235]"
+                          className="text-left text-sm font-medium text-[#77716D] dark:text-[#D8CEC4] hover:text-[#B98235]"
                         >
                           {service}
                         </button>
@@ -297,12 +342,51 @@ export default function Navbar({
                 </div>
               ))}
 
-              <button
-                onClick={() => scrollToSection('contact')}
-                className="w-full mt-4 px-6 py-2 bg-[#B98235] text-white rounded-[30px] hover:bg-[#98672A] transition-colors font-semibold"
-              >
-                Book Now
-              </button>
+              <div className="flex flex-col gap-2.5 mt-4">
+                {user ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMobileMenuOpen(false);
+                        navigate('/dashboard');
+                      }}
+                      className="w-full px-5 py-2.5 bg-[#F0E7DA] dark:bg-[#322925] text-[#241D1A] dark:text-[#E8CFA8] rounded-full font-semibold text-sm flex items-center justify-center gap-2"
+                    >
+                      <LayoutDashboard size={16} />
+                      Admin Dashboard
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="w-full px-5 py-2.5 bg-[#B98235] text-white rounded-full font-semibold text-sm flex items-center justify-center gap-2"
+                    >
+                      <LogOut size={16} />
+                      Logout
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMobileMenuOpen(false);
+                        navigate('/login');
+                      }}
+                      className="w-full px-5 py-2.5 border border-[#E9E1D8] dark:border-[#3A302B] text-[#241D1A] dark:text-white rounded-full font-semibold text-sm"
+                    >
+                      Admin Login
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollToSection('contact')}
+                      className="w-full px-5 py-2.5 bg-[#B98235] text-white rounded-full hover:bg-[#98672A] transition-colors font-semibold text-sm"
+                    >
+                      Book Now
+                    </button>
+                  </>
+                )}
+              </div>
             </motion.div>
           )}
         </AnimatePresence>

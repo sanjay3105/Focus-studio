@@ -1,5 +1,4 @@
-import { Edit2, Trash2, Plus, GripVertical, RefreshCcw } from 'lucide-react';
-import { motion } from 'motion/react';
+import { Edit2, Trash2, Plus, RefreshCcw } from 'lucide-react';
 
 interface InlineControlsProps {
   onEdit?: () => void;
@@ -9,52 +8,75 @@ interface InlineControlsProps {
   variant?: 'item' | 'section';
 }
 
-export default function InlineControls({ onEdit, onDelete, onAdd, onReplace, variant = 'item' }: InlineControlsProps) {
+export default function InlineControls({
+  onEdit,
+  onDelete,
+  onAdd,
+  onReplace,
+  variant = 'item',
+}: InlineControlsProps) {
   return (
-    <div className={`flex items-center gap-2 p-2 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md rounded-full shadow-xl border border-gray-100 dark:border-gray-800 pointer-events-auto ${variant === 'section' ? 'mb-4' : ''}`}>
-      {variant === 'item' && (
-        <div className="px-2 text-gray-400 cursor-grab active:cursor-grabbing border-r border-gray-100 dark:border-gray-800">
-          <GripVertical size={16} />
-        </div>
-      )}
-      
+    <div
+      className={`flex items-center gap-1.5 p-1.5 bg-white/95 dark:bg-[#241D1A]/95 backdrop-blur-md rounded-full shadow-lg border border-[#E9E1D8] dark:border-[#3A302B] pointer-events-auto ${
+        variant === 'section' ? 'mb-4' : ''
+      }`}
+    >
       {onAdd && (
-        <button 
-          onClick={(e) => { e.stopPropagation(); onAdd(); }}
-          className="p-2 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-full transition-colors flex items-center gap-2 px-3"
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onAdd();
+          }}
+          className="px-3 py-1.5 text-[#B98235] hover:bg-[#F0E7DA] dark:hover:bg-[#322925] rounded-full transition-colors flex items-center gap-1.5 cursor-pointer"
         >
-          <Plus size={16} />
-          <span className="text-xs font-bold uppercase tracking-wider">Add</span>
+          <Plus size={15} />
+          <span className="text-xs font-semibold uppercase tracking-wider">Add Photo</span>
         </button>
       )}
 
       {onReplace && (
-        <button 
-          onClick={(e) => { e.stopPropagation(); onReplace(); }}
-          className="p-2 text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-full transition-colors"
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onReplace();
+          }}
+          className="p-2 text-[#241D1A] dark:text-[#E8CFA8] hover:bg-[#F0E7DA] dark:hover:bg-[#322925] rounded-full transition-colors cursor-pointer"
           title="Replace Image"
+          aria-label="Replace Image"
         >
-          <RefreshCcw size={16} />
+          <RefreshCcw size={15} />
         </button>
       )}
 
       {onEdit && (
-        <button 
-          onClick={(e) => { e.stopPropagation(); onEdit(); }}
-          className="p-2 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/30 rounded-full transition-colors"
-          title="Edit"
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onEdit();
+          }}
+          className="p-2 text-[#B98235] hover:bg-[#F0E7DA] dark:hover:bg-[#322925] rounded-full transition-colors cursor-pointer"
+          title="Edit Title"
+          aria-label="Edit Title"
         >
-          <Edit2 size={16} />
+          <Edit2 size={15} />
         </button>
       )}
 
       {onDelete && (
-        <button 
-          onClick={(e) => { e.stopPropagation(); onDelete(); }}
-          className="p-2 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 rounded-full transition-colors"
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete();
+          }}
+          className="p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-full transition-colors cursor-pointer"
           title="Delete"
+          aria-label="Delete"
         >
-          <Trash2 size={16} />
+          <Trash2 size={15} />
         </button>
       )}
     </div>

@@ -1,156 +1,237 @@
-import AdminNavbar from './AdminNavbar';
+import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { Upload, Cloud, Link as LinkIcon, Database, CheckCircle2, AlertCircle } from 'lucide-react';
-import { useState } from 'react';
-import { uploadToCloudinary, syncWithGoogleSheets } from '../../../lib/services';
+import { AlertCircle, CheckCircle2, Cloud, Database, Link as LinkIcon, Upload, X } from 'lucide-react';
 import { toast } from 'sonner';
+import AdminLayout from './AdminLayout';
+import {
+  isCloudinaryConfigured,
+  isSheetsConfigured,
+  syncWithGoogleSheets,
+  uploadToCloudinary,
+} from '../../../lib/services';
+import { SERVICES_LIST } from '../../../lib/studioData';
 
-export default function UploadImage() {
+interface UploadImageProps {
+  darkMode?: boolean;
+  toggleDarkMode?: () => void;
+}
+
+export default function UploadImage({ darkMode, toggleDarkMode }: UploadImageProps) {
   const [file, setFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [title, setTitle] = useState('');
-  const [category, setCategory] = useState('Wedding');
+  const [category, setCategory] = useState<string>('Wedding');
   const [isUploading, setIsUploading] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState(0);
+
+  useEffect(() => {
+    if (!file) {
+      setPreviewUrl(null);
+      return;
+    }
+    const objectUrl = URL.createObjectURL(file);
+    setPreviewUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [file]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      setFile(e.target.files[0]);
+    const selected = e.target.files?.[0];
+    if (!selected) return;
+
+    if (!selected.type.startsWith('image/')) {
+      toast.error('Please select a valid image file (JPG, PNG, WEBP, etc.).');
+      return;
     }
+    setFile(selected);
   };
 
-  const handleUpload = async () => {
-    if (!file || !title) {
+  const handleUpload = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!file || !title.trim()) {
       toast.error('Please provide both a photo and a title.');
+      return;
+    }
+    if (!isCloudinaryConfigured || !isSheetsConfigured) {
+      toast.error('Cloudinary and Google Sheets environment variables must be configured first.');
       return;
     }
 
     setIsUploading(true);
     try {
-      // 1. Upload to Cloudinary
       const imageUrl = await uploadToCloudinary(file);
-      
-      // 2. Sync with Google Sheets
       await syncWithGoogleSheets({
-        title,
+        title: title.trim(),
         category,
-        url: imageUrl
+        url: imageUrl,
       });
 
       toast.success('Photo uploaded and synced successfully!');
       setFile(null);
       setTitle('');
     } catch (error) {
-      toast.error('Upload failed. Please check your API configuration.');
-      console.error(error);
+      toast.error(error instanceof Error ? error.message : 'Upload failed.');
     } finally {
       setIsUploading(false);
     }
   };
 
+  const readyToUpload = isCloudinaryConfigured && isSheetsConfigured;
+
   return (
-    <div className="flex min-h-screen bg-gray-50 dark:bg-gray-950">
-      <AdminNavbar />
-      
-      <main className="flex-1 ml-20 md:ml-64 p-6 md:p-10">
-        <header className="mb-10">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white font-serif">Upload New Content</h1>
-          <p className="text-gray-500 dark:text-gray-400">Add new photos to Cloudinary and sync them with Google Sheets.</p>
-        </header>
+    <AdminLayout darkMode={darkMode} toggleDarkMode={toggleDarkMode}>
+      <header className="mb-8">
+        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#B98235] mb-2">
+          Cloud Media
+        </p>
+        <h1 className="text-3xl font-bold text-[#241D1A] dark:text-white font-serif">
+          Upload Studio Photos
+        </h1>
+        <p className="text-sm text-[#77716D] dark:text-[#D8CEC4] mt-1">
+          Upload high-resolution photographs to Cloudinary and index them by service category.
+        </p>
+      </header>
 
-        <div className="max-w-4xl bg-white dark:bg-gray-900 rounded-[2.5rem] p-8 md:p-12 shadow-sm border border-gray-100 dark:border-gray-800">
-          <div 
-            className={`border-2 border-dashed ${file ? 'border-amber-500 bg-amber-50/50 dark:bg-amber-900/10' : 'border-gray-200 dark:border-gray-700'} rounded-[2rem] p-12 text-center hover:border-amber-500 transition-colors group relative`}
-          >
-            <input 
-              type="file" 
-              onChange={handleFileChange}
-              className="absolute inset-0 opacity-0 cursor-pointer"
-            />
-            {file ? (
-              <div className="flex flex-col items-center">
-                <CheckCircle2 className="text-amber-500 mb-4" size={48} />
-                <h3 className="text-xl font-bold mb-2">{file.name}</h3>
-                <p className="text-gray-500">Ready to upload</p>
-              </div>
-            ) : (
-              <>
-                <div className="inline-flex p-6 bg-gray-50 dark:bg-gray-800 rounded-full mb-6 group-hover:bg-amber-50 dark:group-hover:bg-amber-900/20 transition-colors">
-                  <Upload className="text-gray-400 group-hover:text-amber-500" size={48} />
-                </div>
-                <h3 className="text-xl font-bold mb-2">Drag & Drop Photos</h3>
-                <p className="text-gray-500 dark:text-gray-400 mb-6">Or click to browse from your computer</p>
-                <div className="px-8 py-3 bg-gray-900 dark:bg-white dark:text-gray-900 text-white rounded-full font-bold inline-block">
-                  Choose Files
-                </div>
-              </>
-            )}
-          </div>
+      {!readyToUpload && (
+        <div className="mb-6 max-w-4xl p-4 rounded-2xl bg-[#F0E7DA] dark:bg-[#322925] border border-[#E8CFA8] dark:border-[#B98235]/40 text-xs text-[#241D1A] dark:text-[#E8CFA8] flex items-start gap-3">
+          <AlertCircle size={18} className="text-[#B98235] shrink-0 mt-0.5" />
+          <span>
+            Configure <code className="font-mono">VITE_CLOUDINARY_CLOUD_NAME</code>,{' '}
+            <code className="font-mono">VITE_CLOUDINARY_UPLOAD_PRESET</code>, and{' '}
+            <code className="font-mono">VITE_GOOGLE_SHEET_API</code> to enable live uploads.
+          </span>
+        </div>
+      )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12">
-            <div className="space-y-6">
-              <div className="space-y-2">
-                <label className="text-sm font-bold text-gray-700 dark:text-gray-300 ml-1">Photo Title</label>
-                <input 
-                  type="text" 
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  className="w-full bg-gray-50 dark:bg-gray-800 border-none rounded-2xl px-6 py-4 focus:ring-2 focus:ring-amber-500 focus:outline-none" 
-                  placeholder="e.g. Traditional Wedding Portrait" 
-                />
+      <form
+        onSubmit={handleUpload}
+        className="max-w-4xl bg-white dark:bg-[#241D1A] rounded-3xl p-6 sm:p-8 md:p-10 shadow-xs border border-[#E9E1D8] dark:border-[#3A302B]"
+      >
+        <div
+          className={`border-2 border-dashed ${
+            file
+              ? 'border-[#B98235] bg-[#F0E7DA]/40 dark:bg-[#322925]/40'
+              : 'border-[#E9E1D8] dark:border-[#3A302B]'
+          } rounded-2xl p-8 md:p-10 text-center hover:border-[#B98235] transition-colors group relative`}
+        >
+          <input
+            type="file"
+            accept="image/*"
+            onChange={handleFileChange}
+            className="absolute inset-0 opacity-0 cursor-pointer"
+          />
+          {file && previewUrl ? (
+            <div className="flex flex-col items-center relative z-10 pointer-events-none">
+              <div className="w-44 h-32 rounded-xl overflow-hidden mb-4 border border-[#E8CFA8] shadow-sm">
+                <img src={previewUrl} alt="Selected preview" className="w-full h-full object-cover" />
               </div>
-              <div className="space-y-2">
-                <label className="text-sm font-bold text-gray-700 dark:text-gray-300 ml-1">Category</label>
-                <select 
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  className="w-full bg-gray-50 dark:bg-gray-800 border-none rounded-2xl px-6 py-4 focus:ring-2 focus:ring-amber-500 focus:outline-none appearance-none"
-                >
-                  <option>Wedding</option>
-                  <option>Prewedding</option>
-                  <option>Engagement</option>
-                  <option>Birthday</option>
-                  <option>Baby Shower</option>
-                </select>
+              <div className="flex items-center gap-2 text-[#B98235] font-semibold text-sm mb-1">
+                <CheckCircle2 size={18} />
+                <span>{file.name}</span>
               </div>
-            </div>
-
-            <div className="bg-amber-50 dark:bg-amber-900/10 rounded-3xl p-8 border border-amber-100 dark:border-amber-900/20">
-              <h4 className="font-bold mb-4 flex items-center gap-2">
-                <Database className="text-amber-600" size={20} />
-                Cloud Sync Details
-              </h4>
-              <ul className="space-y-4">
-                <li className="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
-                  <Cloud size={16} />
-                  <span>Images stored securely on Cloudinary</span>
-                </li>
-                <li className="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
-                  <LinkIcon size={16} />
-                  <span>Public URLs generated automatically</span>
-                </li>
-              </ul>
-              <button 
-                onClick={handleUpload}
-                disabled={isUploading}
-                className={`w-full mt-8 py-4 ${isUploading ? 'bg-gray-400' : 'bg-amber-600 hover:bg-amber-700'} text-white rounded-2xl font-bold shadow-lg shadow-amber-900/20 transition-all flex items-center justify-center gap-2`}
+              <p className="text-xs text-[#77716D] dark:text-[#D8CEC4]">
+                {(file.size / 1024 / 1024).toFixed(2)} MB · Click area to replace
+              </p>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setFile(null);
+                }}
+                className="pointer-events-auto mt-3 inline-flex items-center gap-1 text-xs text-[#77716D] hover:text-red-600"
               >
-                {isUploading ? (
-                  <>
-                    <motion.div 
-                      animate={{ rotate: 360 }}
-                      transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-                      className="w-5 h-5 border-2 border-white border-t-transparent rounded-full"
-                    />
-                    Uploading...
-                  </>
-                ) : (
-                  'Start Upload & Sync'
-                )}
+                <X size={14} /> Clear file
               </button>
             </div>
+          ) : (
+            <div className="flex flex-col items-center">
+              <div className="inline-flex p-5 bg-[#F8F5F0] dark:bg-[#1A1512] rounded-full mb-4 border border-[#E9E1D8] dark:border-[#3A302B] group-hover:border-[#B98235] transition-colors">
+                <Upload className="text-[#B98235]" size={32} />
+              </div>
+              <h3 className="text-lg font-serif font-bold text-[#241D1A] dark:text-white mb-1">
+                Drag & Drop a Photograph
+              </h3>
+              <p className="text-xs text-[#77716D] dark:text-[#D8CEC4] mb-5">
+                Supports JPG, PNG, AVIF, and WebP
+              </p>
+              <span className="px-6 py-2.5 bg-[#241D1A] dark:bg-[#E8CFA8] dark:text-[#241D1A] text-white rounded-full text-xs font-semibold">
+                Browse Files
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+          <div className="space-y-5">
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#77716D] dark:text-[#D8CEC4] mb-2">
+                Photo Title *
+              </label>
+              <input
+                type="text"
+                required
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className="w-full bg-[#F8F5F0] dark:bg-[#1A1512] border border-[#E9E1D8] dark:border-[#3A302B] rounded-xl px-4 py-3 text-sm text-[#241D1A] dark:text-white focus:border-[#B98235] focus:outline-none"
+                placeholder="e.g. Royal Courtyard Bridal Portrait"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#77716D] dark:text-[#D8CEC4] mb-2">
+                Service Category
+              </label>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="w-full bg-[#F8F5F0] dark:bg-[#1A1512] border border-[#E9E1D8] dark:border-[#3A302B] rounded-xl px-4 py-3 text-sm text-[#241D1A] dark:text-white focus:border-[#B98235] focus:outline-none"
+              >
+                {SERVICES_LIST.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="bg-[#F8F5F0] dark:bg-[#1A1512] rounded-2xl p-6 border border-[#E9E1D8] dark:border-[#3A302B] flex flex-col justify-between">
+            <div>
+              <h4 className="font-serif font-bold text-[#241D1A] dark:text-white mb-4 flex items-center gap-2">
+                <Database className="text-[#B98235]" size={18} />
+                Cloud Sync Pipeline
+              </h4>
+              <ul className="space-y-3 text-xs text-[#77716D] dark:text-[#D8CEC4]">
+                <li className="flex items-center gap-2.5">
+                  <Cloud size={15} className="text-[#B98235]" />
+                  <span>Uploads image to Cloudinary CDN</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <LinkIcon size={15} className="text-[#B98235]" />
+                  <span>Indexes title & category in Google Sheets</span>
+                </li>
+              </ul>
+            </div>
+
+            <button
+              type="submit"
+              disabled={isUploading}
+              className="w-full mt-6 py-3.5 bg-[#B98235] hover:bg-[#98672A] disabled:opacity-60 text-white rounded-xl font-semibold text-sm shadow-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
+            >
+              {isUploading ? (
+                <>
+                  <motion.div
+                    animate={{ rotate: 360 }}
+                    transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
+                    className="w-4 h-4 border-2 border-white border-t-transparent rounded-full"
+                  />
+                  Uploading...
+                </>
+              ) : (
+                'Start Upload & Sync'
+              )}
+            </button>
           </div>
         </div>
-      </main>
-    </div>
+      </form>
+    </AdminLayout>
   );
 }

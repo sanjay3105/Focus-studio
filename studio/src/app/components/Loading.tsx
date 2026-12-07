@@ -1,69 +1,38 @@
 import { motion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { Camera } from 'lucide-react';
 
-export default function Loading() {
-  const [isLoading, setIsLoading] = useState(true);
+interface LoadingProps {
+  message?: string;
+}
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 2000);
-
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (!isLoading) return null;
-
+export default function Loading({ message = 'Preparing Focus Studio...' }: LoadingProps) {
   return (
-    <motion.div
-      initial={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[100] bg-gradient-to-br from-blue-600 via-purple-600 to-pink-600 flex items-center justify-center"
-    >
-      <div className="text-center">
+    <div className="fixed inset-0 z-[100] bg-[#F8F5F0] dark:bg-[#1A1512] flex items-center justify-center p-6 transition-colors">
+      <div className="text-center max-w-xs">
         <motion.div
-          animate={{
-            scale: [1, 1.2, 1],
-            rotate: [0, 180, 360],
-          }}
-          transition={{
-            duration: 2,
-            repeat: Infinity,
-            ease: 'easeInOut',
-          }}
-          className="text-8xl mb-6"
+          animate={{ scale: [1, 1.06, 1] }}
+          transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+          className="mx-auto mb-6 w-20 h-20 rounded-2xl bg-[#241D1A] dark:bg-[#2E2521] border border-[#E8CFA8]/40 flex items-center justify-center shadow-lg"
         >
-          💍
+          <Camera className="text-[#B98235]" size={34} strokeWidth={1.6} />
         </motion.div>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="text-4xl font-bold text-white mb-4"
-        >
-          FocusStudio
-        </motion.h1>
+        <h1 className="text-3xl font-serif font-bold text-[#241D1A] dark:text-white tracking-tight mb-2">
+          Focus Studio
+        </h1>
+        <p className="text-sm text-[#77716D] dark:text-[#D8CEC4] mb-6">{message}</p>
 
-        <motion.div
-          className="flex gap-2 justify-center"
-        >
+        <div className="flex gap-2 justify-center">
           {[0, 1, 2].map((i) => (
-            <motion.div
+            <motion.span
               key={i}
-              animate={{
-                y: [0, -20, 0],
-              }}
-              transition={{
-                duration: 0.6,
-                repeat: Infinity,
-                delay: i * 0.2,
-              }}
-              className="w-3 h-3 bg-white rounded-full"
+              animate={{ opacity: [0.3, 1, 0.3], y: [0, -4, 0] }}
+              transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.18 }}
+              className="w-2 h-2 rounded-full bg-[#B98235]"
             />
           ))}
-        </motion.div>
+        </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

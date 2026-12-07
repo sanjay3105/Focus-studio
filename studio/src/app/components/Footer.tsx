@@ -1,78 +1,153 @@
-import { Heart, Mail, MapPin, Phone, PhoneCall } from 'lucide-react';
+import { Mail, MapPin, Phone } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { SERVICES_LIST, STUDIO_INFO } from '../../lib/studioData';
 
-export default function Footer() {
-  const footerLinks = {
-    Services: ['Prewedding', 'Postwedding', 'Engagement', 'Birthday'],
-    Company: ['About Us', 'Portfolio', 'Blog', 'Contact'],
-    Resources: ['Pricing Guide', 'FAQ', 'Client Gallery', 'Testimonials'],
-    Legal: ['Privacy Policy', 'Terms of Service', 'Copyright', 'License'],
-  };
+interface FooterProps {
+  onNavigateService?: (service: string) => void;
+  onNavigateHome?: (section?: string) => void;
+}
+
+export default function Footer({ onNavigateService, onNavigateHome }: FooterProps) {
+  const navigate = useNavigate();
+
+  const companyLinks = [
+    { label: 'Home', section: 'hero' },
+    { label: 'About Us', section: 'about' },
+    { label: 'Portfolio', section: 'portfolio' },
+    { label: 'Services', section: 'services' },
+    { label: 'Contact', section: 'contact' },
+  ];
+
+  const featuredServices = SERVICES_LIST.slice(0, 5);
 
   return (
-    <footer className="bg-[#241D1A] text-[#D8CEC4] py-16">
-      <div className="container mx-auto px-6">
-        <div className="grid md:grid-cols-5 gap-8 mb-12">
+    <footer className="bg-[#241D1A] text-[#D8CEC4] py-14 border-t border-[#3A302B]">
+      <div className="container mx-auto px-4 sm:px-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-10">
           {/* Brand */}
-          <div className="md:col-span-1">
-            <div className="text-2xl font-bold text-white mb-4">
-              FocusStudio
+          <div>
+            <div className="text-2xl font-serif font-bold text-white mb-3">
+              {STUDIO_INFO.shortName}
             </div>
-            <p className="text-sm mb-4 max-w-sm">
-              Capturing your most precious memories with artistry and passion.
+            <p className="text-sm mb-5 leading-relaxed text-[#D8CEC4]/90">
+              Capturing your most precious memories with fine-art storytelling and timeless passion.
             </p>
-            <div className="flex flex-wrap gap-3 mb-6">
+            <div className="flex flex-wrap gap-3">
               <a
-                href="tel:8870378137"
-                className="w-11 h-11 bg-[#322925] text-[#B98235] rounded-full flex items-center justify-center hover:bg-[#B98235] hover:text-white transition-colors"
-                aria-label="Call 8870378137"
+                href={`tel:${STUDIO_INFO.phone}`}
+                className="w-10 h-10 bg-[#322925] text-[#B98235] rounded-full flex items-center justify-center hover:bg-[#B98235] hover:text-white transition-colors"
+                aria-label={`Call ${STUDIO_INFO.phone}`}
               >
-                <Phone size={18} />
+                <Phone size={17} />
               </a>
               <a
-                href="mailto:focusstudiokp@gmail.com"
-                className="w-11 h-11 bg-[#322925] text-[#B98235] rounded-full flex items-center justify-center hover:bg-[#B98235] hover:text-white transition-colors"
-                aria-label="Email focusstudiokp@gmail.com"
+                href={`mailto:${STUDIO_INFO.email}`}
+                className="w-10 h-10 bg-[#322925] text-[#B98235] rounded-full flex items-center justify-center hover:bg-[#B98235] hover:text-white transition-colors"
+                aria-label={`Email ${STUDIO_INFO.email}`}
               >
-                <Mail size={18} />
+                <Mail size={17} />
               </a>
               <a
-                href="https://www.google.com/maps/search/?api=1&query=1+Floor%2C+Focus+Photography%2C+Near+GH%2C+Mandhaveli%2C+Kallakurichi+-+Kachirapalayam+Road%2C+Kallakurichi-606202%2C+Tamil+Nadu"
+                href={STUDIO_INFO.mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-11 h-11 bg-[#322925] text-[#B98235] rounded-full flex items-center justify-center hover:bg-[#B98235] hover:text-white transition-colors"
+                className="w-10 h-10 bg-[#322925] text-[#B98235] rounded-full flex items-center justify-center hover:bg-[#B98235] hover:text-white transition-colors"
                 aria-label="Open location in Google Maps"
               >
-                <MapPin size={18} />
+                <MapPin size={17} />
               </a>
             </div>
-            <p className="text-xs text-[#D8CEC4]/80 max-w-xs">
-              Tap the phone icon to call us, the email icon to send a message, or the map icon to open our location in Google Maps.
-            </p>
           </div>
 
-          {/* Links */}
-          {Object.entries(footerLinks).map(([category, links]) => (
-            <div key={category}>
-              <h4 className="font-semibold text-white mb-4">{category}</h4>
-              <ul className="space-y-2">
-                {links.map((link) => (
-                  <li key={link}>
-                    <button className="text-sm text-[#D8CEC4] hover:text-[#B98235] transition-colors">
-                      {link}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          {/* Services */}
+          <div>
+            <h4 className="font-serif font-semibold text-white mb-4">Services</h4>
+            <ul className="space-y-2.5">
+              {featuredServices.map((service) => (
+                <li key={service}>
+                  <button
+                    type="button"
+                    onClick={() => onNavigateService?.(service)}
+                    className="text-sm text-[#D8CEC4] hover:text-[#B98235] transition-colors cursor-pointer"
+                  >
+                    {service}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Explore */}
+          <div>
+            <h4 className="font-serif font-semibold text-white mb-4">Explore</h4>
+            <ul className="space-y-2.5">
+              {companyLinks.map((item) => (
+                <li key={item.label}>
+                  <button
+                    type="button"
+                    onClick={() => onNavigateHome?.(item.section)}
+                    className="text-sm text-[#D8CEC4] hover:text-[#B98235] transition-colors cursor-pointer"
+                  >
+                    {item.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Studio Details */}
+          <div>
+            <h4 className="font-serif font-semibold text-white mb-4">Studio Info</h4>
+            <ul className="space-y-2.5 text-sm text-[#D8CEC4]/90">
+              <li>{STUDIO_INFO.hours}</li>
+              <li>
+                <a href={`tel:${STUDIO_INFO.phone}`} className="hover:text-[#B98235] transition-colors">
+                  Phone: {STUDIO_INFO.phone}
+                </a>
+              </li>
+              <li>
+                <a href={`mailto:${STUDIO_INFO.email}`} className="hover:text-[#B98235] transition-colors">
+                  {STUDIO_INFO.email}
+                </a>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => navigate('/login')}
+                  className="text-sm text-[#E8CFA8] hover:text-[#B98235] transition-colors cursor-pointer"
+                >
+                  Admin Portal →
+                </button>
+              </li>
+            </ul>
+          </div>
         </div>
 
         {/* Bottom */}
-        <div className="pt-8 border-t border-[#3A302B] flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="flex gap-6 text-sm">
-            <button className="hover:text-[#B98235] transition-colors">Status</button>
-            <button className="hover:text-[#B98235] transition-colors">Changelog</button>
-            <button className="hover:text-[#B98235] transition-colors">Contact</button>
+        <div className="pt-6 border-t border-[#3A302B] flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-[#D8CEC4]/75">
+          <p>© {new Date().getFullYear()} {STUDIO_INFO.name}. All rights reserved.</p>
+          <div className="flex gap-6">
+            <button
+              type="button"
+              onClick={() => onNavigateHome?.('location')}
+              className="hover:text-[#B98235] transition-colors cursor-pointer"
+            >
+              Location
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigateHome?.('contact')}
+              className="hover:text-[#B98235] transition-colors cursor-pointer"
+            >
+              Book Session
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/login')}
+              className="hover:text-[#B98235] transition-colors cursor-pointer"
+            >
+              Admin
+            </button>
           </div>
         </div>
       </div>
