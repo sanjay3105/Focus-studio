@@ -49,11 +49,11 @@ export default function Features({ onNavigateService }: FeaturesProps) {
       ref={ref}
       className="relative overflow-hidden py-20 bg-[#F8F5F0] dark:bg-[#1A1512] flex items-center transition-colors"
     >
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-70 dark:opacity-15">
+      <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
         <img
           src={servicesFloralBg}
           alt=""
-          className="h-[85vw] w-auto max-w-none -rotate-90 object-contain"
+          className="h-[85vw] max-h-[1700px] w-auto max-w-none -rotate-90 object-contain saturate-150 contrast-125"
         />
       </div>
 

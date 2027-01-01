@@ -6,7 +6,6 @@ import Hero from './components/Hero';
 import About from './components/About';
 import Portfolio from './components/Portfolio';
 import Features from './components/Features';
-import VisualSection from './components/VisualSection';
 import Chatbot from './components/Chatbot';
 import Contact from './components/Contact';
 import Location from './components/Location';
@@ -113,7 +112,6 @@ export default function App() {
                     <About />
                     <Portfolio />
                     <Features onNavigateService={navigateToService} />
-                    <VisualSection />
                     <Contact />
                     <Location />
                   </>
